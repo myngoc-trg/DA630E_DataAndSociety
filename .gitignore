@@ -225,3 +225,72 @@ __marimo__/
 # macOS and KNIME workspace files
 .DS_Store
 .metadata/
+# LaTeX auxiliary files
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex
+*.synctex.gz
+*.synctex.gz(busy)
+*.synctex(busy)
+*.dvi
+*.xdv
+
+# LaTeX bibliography auxiliary files
+*.bcf
+*.run.xml
+*-blx.bib
+
+# LaTeX temporary files
+*.nav
+*.snm
+*.vrb
+*.brf
+*.idx
+*.ilg
+*.ind
+*.glo
+*.gls
+*.glg
+*.acn
+*.acr
+*.alg
+*.loa
+*.lol
+*.spl
+*.thm
+*.tdo
+*.bbl-SAVE-ERROR
+
+# LaTeX backup files
+*.bak
+*.sav
+*.backup
+*.tex~
+*.bib~
+
+# LaTeX generated reports (optional)
+# **/report/report.pdf
+
+# KNIME workspace and temporary files
+.metadata/
+.knime/
+*.knimeLock
+.knimeLock
+knime.log
+knime.log.*
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# VS Code local settings (optional)
+# .vscode/

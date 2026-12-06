@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.knime.org/2008/09/XMLConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.knime.org/2008/09/XMLConfig http://www.knime.org/XMLConfig_2008_09.xsd" key="settings.xml">
+    <entry key="node_file" type="xstring" value="settings.xml"/>
+    <config key="flow_stack"/>
+    <config key="internal_node_subsettings">
+        <entry key="memory_policy" type="xstring" value="CacheSmallInMemory"/>
+    </config>
+    <config key="model">
+        <entry key="python3_command" type="xstring" value=""/>
+        <entry key="script" type="xstring" value="import knime.scripting.io as knio%%00010import pandas as pd%%00010import numpy as np%%00010%%00010%%00010# Load data%%00010df = knio.input_tables[0].to_pandas()%%00010%%00010original_column = &quot;diff_is_extreme_SE4_SE1&quot;%%00010residual_column = &quot;intraday_residual&quot;%%00010%%00010%%00010# Convert and sort UTC timestamps%%00010df[&quot;start_time_utc&quot;] = pd.to_datetime(df[&quot;start_time_utc&quot;], utc=True)%%00010df = df.sort_values(&quot;start_time_utc&quot;).reset_index(drop=True)%%00010%%00010%%00010# Validate regular hourly calendar%%00010expected_calendar = pd.date_range(start=&quot;2026-01-01&quot;, end=&quot;2026-12-01&quot;, %%00010                                  freq=&quot;h&quot;, inclusive=&quot;left&quot;, tz=&quot;UTC&quot;)%%00010%%00010if not pd.DatetimeIndex(df[&quot;start_time_utc&quot;]).equals(expected_calendar):%%00010    raise ValueError(&quot;Invalid hourly calendar.&quot;)%%00010%%00010%%00010# Extract original and residual series%%00010x = df[original_column].astype(float)%%00010r = df[residual_column].astype(float)%%00010%%00010%%00010# Ensure missing observations are preserved%%00010if not x.isna().equals(r.isna()):%%00010    raise ValueError(&quot;Original and residual missingness differ.&quot;)%%00010%%00010%%00010# Calculate autocorrelations%%00010max_lag = 672%%00010results = []%%00010%%00010for lag in range(max_lag + 1):%%00010%%00010    # Construct lagged observations%%00010    x_lagged = x.shift(lag)%%00010    r_lagged = r.shift(lag)%%00010%%00010    # Use identical valid pairs for both ACFs%%00010    valid = x.notna() &amp; x_lagged.notna() &amp; r.notna() &amp; r_lagged.notna()%%00010    n_pairs = int(valid.sum())%%00010%%00010    # Calculate original and residual autocorrelations%%00010    if n_pairs &gt;= 2:%%00010        acf_original = x[valid].corr(x_lagged[valid])%%00010        acf_residual = r[valid].corr(r_lagged[valid])%%00010    else:%%00010        acf_original = np.nan%%00010        acf_residual = np.nan%%00010%%00010    results.append({%%00010        &quot;lag_hours&quot;: lag,%%00010        &quot;lag_days&quot;: lag / 24,%%00010        &quot;n_pairs&quot;: n_pairs,%%00010        &quot;acf_original&quot;: acf_original,%%00010        &quot;acf_residual&quot;: acf_residual,%%00010        &quot;acf_reduction&quot;: acf_original - acf_residual%%00010    })%%00010%%00010%%00010# Return results%%00010acf_comparison = pd.DataFrame(results)%%00010knio.output_tables[0] = knio.Table.from_pandas(acf_comparison)"/>
+    </config>
+    <config key="variables">
+        <entry key="version" type="xstring" value="V_2019_09_13"/>
+        <config key="tree">
+            <config key="python3_command">
+                <entry key="used_variable" type="xstring" value=""/>
+                <entry key="used_variable_flawed" type="xboolean" value="false"/>
+                <entry key="exposed_variable" type="xstring" isnull="true" value=""/>
+            </config>
+        </config>
+    </config>
+    <entry key="customDescription" type="xstring" value="Compare original and intraday-adjusted lagged correlations"/>
+    <entry key="state" type="xstring" value="EXECUTED"/>
+    <entry key="factory" type="xstring" value="org.knime.python3.scripting.nodes2.script.PythonScriptNodeFactory"/>
+    <entry key="node-name" type="xstring" value="Python Script"/>
+    <entry key="node-bundle-name" type="xstring" value="KNIME Python 3 - Scripting Nodes"/>
+    <entry key="node-bundle-symbolic-name" type="xstring" value="org.knime.python3.scripting.nodes"/>
+    <entry key="node-bundle-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-bundle-version" type="xstring" value="5.12.1.v202611091058"/>
+    <entry key="node-feature-name" type="xstring" value="KNIME Python Integration"/>
+    <entry key="node-feature-symbolic-name" type="xstring" value="org.knime.features.python3.scripting.feature.group"/>
+    <entry key="node-feature-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-feature-version" type="xstring" value="5.12.1.v202611091058"/>
+    <config key="factory_settings"/>
+    <config key="node_creation_config">
+        <config key="Python environment"/>
+        <config key="Input object (pickled)"/>
+        <config key="Input table">
+            <config key="port_0">
+                <entry key="object_class" type="xstring" value="org.knime.core.node.BufferedDataTable"/>
+            </config>
+        </config>
+        <config key="Output table">
+            <config key="port_0">
+                <entry key="object_class" type="xstring" value="org.knime.core.node.BufferedDataTable"/>
+            </config>
+        </config>
+        <config key="Output image"/>
+        <config key="Output object (pickled)"/>
+    </config>
+    <entry key="name" type="xstring" value="Python Script"/>
+    <entry key="hasContent" type="xboolean" value="true"/>
+    <entry key="isInactive" type="xboolean" value="false"/>
+    <config key="ports">
+        <config key="port_1">
+            <entry key="index" type="xint" value="1"/>
+            <entry key="port_spec_class" type="xstring" value="org.knime.core.data.DataTableSpec"/>
+            <entry key="port_object_class" type="xstring" value="org.knime.core.node.BufferedDataTable"/>
+            <entry key="port_object_summary" type="xstring" value="Rows: 673, Cols: 6"/>
+            <entry key="port_dir_location" type="xstring" value="port_1"/>
+        </config>
+    </config>
+    <config key="filestores">
+        <entry key="file_store_location" type="xstring" isnull="true" value=""/>
+        <entry key="file_store_id" type="xstring" value="a379e527-549c-4c86-ae9a-decfb65aa669"/>
+    </config>
+</config>

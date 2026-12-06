@@ -1,0 +1,830 @@
+\documentclass[11pt,a4paper]{article}
+
+% Page layout
+\usepackage[margin=2cm]{geometry}
+
+\usepackage{comment}
+% Mathematical notation
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+
+% Fonts and typography
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+% Figures
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{caption}
+\graphicspath{{figures/}}
+
+% Tables
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{siunitx}
+
+% References and hyperlinks
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+% Formatting
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+
+\captionsetup{
+    font=small,
+    labelfont=bf
+}
+
+% Frequently used mathematical notation
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Corr}{\operatorname{Corr}}
+
+\newcommand{\SE}{\operatorname{SE}}
+
+\title{
+    \textbf{When Balancing Gets Expensive}\\
+    \large A Dependence-Aware Statistical Analysis
+    of Extreme mFRR Capacity Prices in Sweden
+}
+
+\author{
+    Nancy Truong \and Mina
+}
+
+\date{
+    Malmö University\\
+    Assignment 2 -- December 2026
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+% Write the abstract after completing the report.
+\end{abstract}
+
+\section{Introduction}
+- Global challenge: Secure and economically efficient electricity balancing during the energy transition
+
+- Specific empirical problem: Geographical variation in extreme balancing-capacity prices
+
+- Research question
+The analysis addresses two research questions.
+
+\begin{enumerate}
+    \item Are extreme upward mFRR capacity prices more
+    frequent in SE4 than in SE1 during January--November
+    2026?
+
+    \item How sensitive is statistical inference regarding
+    this geographical difference to assumptions about
+    temporal dependence, calendar structure and the
+    definition of extreme-price events?
+\end{enumerate}
+\section{Data and Preprocessing}
+\label{sec:data}
+
+The analysis uses publicly available mFRR capacity market
+data published by Svenska kraftnät
+\citep{svk_mfrr}.
+
+\subsection{Data Integrity and Temporal Alignment}
+Regional observations were aligned using UTC delivery
+timestamps to ensure that comparisons refer to identical
+market hours.
+
+Swedish local timestamps were unsuitable as unique
+temporal identifiers because the transition from daylight
+saving time may produce repeated local clock times.
+
+UTC timestamps were therefore used for chronological
+ordering and regional matching, while Swedish local
+time was retained for intraday analysis.
+
+A complete hourly UTC calendar was constructed to
+preserve the temporal spacing of observations. Hours
+without valid prices in both regions were retained
+as missing rather than removed from the time series.
+
+This prevents unavailable hours from artificially
+shortening the time intervals used in autocorrelation
+estimation and block resampling.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Coverage of the paired hourly dataset.}
+    \label{tab:data_coverage}
+
+    \begin{tabular}{lr}
+        \toprule
+        Quantity & Value \\
+        \midrule
+        Expected delivery hours & 8,016 \\
+        Valid paired hours & 7,924 \\
+        Unavailable paired hours & 92 \\
+        Data coverage & 98.85\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Statistical Methodology}
+\label{sec:methodology}
+
+\subsection{Extreme-Event Definition}
+
+Let $P_{r,t}$ denote the upward mFRR capacity price
+in bidding zone $r$ at delivery hour $t$.
+
+Extreme events are defined relative to a common empirical
+threshold,
+
+\begin{equation}
+    u = \widehat{Q}_{0.95}(\mathcal{P}_{\mathrm{up}}),
+    \label{eq:threshold}
+\end{equation}
+
+where $\mathcal{P}_{\mathrm{up}}$ denotes the pooled
+upward capacity prices across the four Swedish bidding
+zones within the reference period.
+
+The corresponding extreme-event indicator is
+
+\begin{equation}
+    I_{r,t} =
+    \begin{cases}
+        1, & P_{r,t} > u, \\
+        0, & P_{r,t} \leq u.
+    \end{cases}
+    \label{eq:indicator}
+\end{equation}
+
+A common threshold ensures that extreme-event frequencies
+are compared against the same price benchmark rather
+than region-specific price distributions.
+
+Observations with unavailable prices are treated as
+missing rather than classified as non-extreme.
+\subsection{Paired Estimator and Statistical Hypotheses}
+
+To account for contemporaneous market conditions,
+regional observations are compared within identical
+UTC delivery hours. Define the paired difference
+
+\begin{equation}
+    X_t = I_{\mathrm{SE4},t}
+          - I_{\mathrm{SE1},t},
+    \qquad X_t \in \{-1,0,1\}.
+    \label{eq:paired_difference}
+\end{equation}
+
+Let $\mathcal{T}$ denote the complete study calendar,
+with $N=|\mathcal{T}|$. For a fixed threshold $u$,
+the parameter of interest is the calendar-averaged
+expected difference
+
+\begin{equation}
+    \Delta(u) =
+    \frac{1}{N}
+    \sum_{t\in\mathcal{T}} \E[X_t].
+    \label{eq:parameter}
+\end{equation}
+
+By linearity of expectation, this represents the average
+difference in regional extreme-event probabilities.
+
+The statistical hypotheses are formulated as
+
+\begin{equation}
+    \begin{aligned}
+        H_0 &: \Delta(u) \leq 0, \\
+        H_1 &: \Delta(u) > 0.
+    \end{aligned}
+    \label{eq:hypotheses}
+\end{equation}
+
+Let $\mathcal{O}\subseteq\mathcal{T}$ denote the
+set of valid paired observations, with
+$n=|\mathcal{O}|$. The observed estimator is
+
+\begin{equation}
+    \widehat{\Delta}
+    =
+    \frac{1}{n}\sum_{t\in\mathcal{O}} X_t.
+    \label{eq:estimator}
+\end{equation}
+
+Inference for the complete-calendar parameter requires
+the available paired observations to be sufficiently
+representative of the target market conditions.
+The sensitivity of the realised geographical difference
+to unavailable observations is therefore examined
+separately.
+
+To assess sensitivity to incomplete data without
+specifying a missingness mechanism, let
+$S_{\mathrm{obs}}=\sum_{t\in\mathcal{O}}X_t$
+and $m=N-n$.
+
+Since each unavailable paired difference belongs to
+$\{-1,0,1\}$, the realised complete-period mean
+$\overline{X}_{\mathrm{full}}$ satisfies
+
+\begin{equation}
+    \frac{S_{\mathrm{obs}}-m}{N}
+    \leq
+    \overline{X}_{\mathrm{full}}
+    \leq
+    \frac{S_{\mathrm{obs}}+m}{N}.
+    \label{eq:missing_bounds}
+\end{equation}
+
+These deterministic bounds assess robustness to
+unavailable observations while holding the extreme-price
+threshold fixed. They do not represent confidence
+intervals for $\Delta(u)$.
+
+\subsection{Temporal Structure and Calendar Adjustment}
+\label{sec:temporal}
+
+Temporal association was investigated using pairwise
+lagged Pearson correlations up to 672 hours (28 days).
+
+For lag $k$, define the set of valid timestamp pairs
+
+\[
+    \mathcal{O}_k =
+    \{t : t \in \mathcal{O},\;
+           t-k \in \mathcal{O}\}.
+\]
+
+The empirical autocorrelation diagnostic is
+
+\begin{equation}
+    \widehat{\rho}_X(k)
+    =
+    \Corr_{t\in\mathcal{O}_k}
+    (X_t,X_{t-k}).
+    \label{eq:acf}
+\end{equation}
+
+Positive pooled autocorrelation does not necessarily
+originate exclusively from serial dependence.
+Systematic variation in the conditional mean may also
+induce temporal association.
+
+To investigate this distinction, the paired differences
+were represented as
+
+\begin{equation}
+    X_t = \mu_{h(t)} + \varepsilon_t,
+    \label{eq:seasonal_model}
+\end{equation}
+
+where $h(t)$ denotes the Swedish local clock hour.
+
+Under idealised same-hour alignment, the law of total
+covariance gives
+
+\begin{align*}
+    \Cov(X_t,X_{t-24})
+    ={}&
+    \E[\Cov(X_t,X_{t-24}\mid H)]\\
+    &+\Var(\mu_H).
+\end{align*}
+
+Hence, recurring intraday mean variation can contribute
+to pooled autocorrelation even in the absence of
+fixed-time serial dependence.
+
+The empirical conditional means were estimated as
+
+\[
+    \widehat{\mu}_h =
+    \frac{1}{n_h}
+    \sum_{t\in\mathcal{O}_h} X_t,
+\]
+
+and the adjusted residuals were constructed as
+
+\begin{equation}
+    R_t^{(h)}
+    = X_t-\widehat{\mu}_{h(t)}.
+    \label{eq:intraday_residual}
+\end{equation}
+
+Autocorrelations of the original and adjusted series
+were compared using identical sets of valid lagged
+timestamp pairs.
+
+\begin{comment}
+% Include after completing the monthly ACF analysis.
+
+Given the observed heterogeneity across calendar months,
+two additional residual series were constructed:
+
+\begin{align}
+    R_t^{(m)}
+    &= X_t-\widehat{\mu}_{m(t)}, \\
+    R_t^{(m,h)}
+    &= X_t-\widehat{\mu}_{m(t),h(t)},
+\end{align}
+
+where $m(t)$ denotes the UTC calendar month.
+
+The first adjustment removes empirical monthly mean
+variation, while the second permits the intraday mean
+profile to vary across months.
+
+These residual series were used exclusively as temporal
+diagnostics and not as replacements for the original
+paired differences in statistical inference.
+\end{comment}
+
+\subsection{Dependence-Aware Bootstrap Inference}
+\label{sec:bootstrap}
+
+Independent hourly resampling may inadequately represent
+sampling variability when observations exhibit temporal
+dependence.
+
+A moving-block bootstrap was therefore implemented to
+partially preserve the ordering of consecutive
+observations within resampled blocks
+\citep{kunsch1989,lahiri2003}.
+
+For a regular sequence of length $N$ and block length
+$L$, overlapping candidate blocks are defined as
+
+\[
+    \mathcal{B}_j =
+    (X_j,X_{j+1},\ldots,X_{j+L-1}),
+\]
+
+where $j=1,\ldots,N-L+1$ for unrestricted hourly
+starting positions.
+
+Blocks are sampled with replacement and concatenated,
+with the final block truncated where necessary to
+preserve the original calendar length.
+\begin{table}[htbp]
+    \centering
+    \caption{Alternative bootstrap resampling designs.}
+    \label{tab:bootstrap_designs}
+
+    \begin{tabularx}{\columnwidth}{@{}lX@{}}
+        \toprule
+        Design & Resampling restriction \\
+        \midrule
+
+        Pooled &
+        Blocks sampled across the complete
+        study period. \\
+
+        Monthly &
+        Blocks sampled independently within
+        UTC calendar months. \\
+
+        Day-aligned &
+        Monthly stratification with block starts
+        restricted to midnight UTC. \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+The three designs in Table~\ref{tab:bootstrap_designs}
+investigate different treatments of temporal heterogeneity.
+
+Monthly stratification preserves the number of calendar
+positions contributed by each month, whereas midnight
+alignment additionally preserves UTC clock-hour phase
+for block lengths that are multiples of 24.
+
+For each design, block lengths of
+
+\[
+    L \in \{1,24,48,168,336\}
+\]
+
+hours were investigated using $B=10{,}000$ replications.
+The one-hour specification provides an independence
+benchmark, with no midnight restriction.
+
+Longer blocks preserve more consecutive temporal
+structure but reduce the number of blocks available
+for reconstructing a sample.
+
+Let $A_t$ indicate whether the paired difference $X_t$
+is observed. Missing calendar positions are retained
+during resampling.
+
+For bootstrap replication $b$, the estimator is
+
+\begin{equation}
+    \widehat{\Delta}^{*(b)}
+    =
+    \frac{
+        \displaystyle
+        \sum_{t:A_t^{*(b)}=1} X_t^{*(b)}
+    }{
+        \displaystyle
+        \sum_{t=1}^{N} A_t^{*(b)}
+    }.
+    \label{eq:bootstrap_estimator}
+\end{equation}
+
+Define the mean of the bootstrap estimates as
+
+\[
+    \overline{\Delta}^{*}
+    =
+    \frac{1}{B}
+    \sum_{b=1}^{B}
+    \widehat{\Delta}^{*(b)}.
+\]
+
+Sampling uncertainty is estimated using
+
+\begin{equation}
+    \widehat{\SE}_{\mathrm{boot}}
+    =
+    \sqrt{
+        \frac{1}{B-1}
+        \sum_{b=1}^{B}
+        \left(
+            \widehat{\Delta}^{*(b)}
+            -\overline{\Delta}^{*}
+        \right)^2
+    }.
+    \label{eq:bootstrap_se}
+\end{equation}
+
+To account for location shifts in the empirical bootstrap
+distribution, centred bootstrap errors are defined as
+
+\[
+    e_b^*
+    =
+    \widehat{\Delta}^{*(b)}
+    -\overline{\Delta}^{*}.
+\]
+
+Let $\widehat{Q}_{q}(e^*)$ denote the empirical
+$q$-quantile of these errors. A mean-centred,
+basic-style $95\%$ confidence interval is constructed as
+
+\begin{equation}
+    \left[
+    \widehat{\Delta}-\widehat{Q}_{0.975}(e^*),
+    \widehat{\Delta}-\widehat{Q}_{0.025}(e^*)
+    \right].
+    \label{eq:bootstrap_ci}
+\end{equation}
+
+Under the null boundary $\Delta=0$, the centred
+bootstrap errors approximate the null distribution
+of the observed estimator. An approximate one-sided
+$p$-value is calculated as
+
+\begin{equation}
+    \widehat{p}
+    =
+    \frac{
+        1+\displaystyle\sum_{b=1}^{B}
+        \mathbf{1}\{e_b^*\geq\widehat{\Delta}\}
+    }{B+1}.
+    \label{eq:bootstrap_p}
+\end{equation}
+
+Inference is evaluated at significance level
+$\alpha=0.05$.
+
+The alternative resampling specifications are used
+to investigate the sensitivity of inference rather
+than to identify the specification yielding the
+smallest $p$-value.
+
+The calendar-aligned, month-stratified bootstrap with
+168-hour blocks is used as a reference specification,
+reflecting the observed intraday and monthly structure.
+\section{Results}
+\label{sec:results}
+
+\subsection{Geographical and Temporal Patterns}
+
+Among the 7,924 valid paired delivery hours, extreme
+upward capacity prices occurred in 196 observations
+in SE1 and 901 observations in SE4, corresponding to
+frequencies of 2.47\% and 11.37\%, respectively.
+
+The estimated geographical difference was
+
+\[
+    \widehat{\Delta}
+    =
+    \frac{901-196}{7924}
+    =
+    0.08897,
+\]
+
+equivalent to 8.90 percentage points.
+
+The geographical difference was positive in all eleven
+observed months, although its magnitude varied
+substantially. Monthly differences ranged from
+approximately 0.60 percentage points in February to
+26.71 percentage points in October.
+
+Under the independent-sign model, the corresponding
+one-sided exact sign-test $p$-value was
+$2^{-11}\approx0.000488$. This result is interpreted
+as exploratory evidence of directional consistency
+rather than definitive confirmatory inference.
+
+Applying Equation~\eqref{eq:missing_bounds} to the
+92 unavailable paired observations yielded
+
+\[
+    \frac{705-92}{8016}
+    \leq
+    \overline{X}_{\mathrm{full}}
+    \leq
+    \frac{705+92}{8016}.
+\]
+
+The realised complete-period difference is therefore
+bounded by 7.52 and 9.94 percentage points, conditional
+on the fixed threshold.
+
+Even the most unfavourable possible configuration
+of unavailable paired differences would not reverse
+the observed geographical disparity.
+
+\begin{figure*}[t]
+    \centering
+
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]
+            {pictures/monthly_diff.png}
+        \caption{Monthly geographical differences.}
+        \label{fig:monthly}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]
+            {pictures/intraday_frequency.png}
+        \caption{Intraday extreme-price frequencies.}
+        \label{fig:intraday}
+    \end{subfigure}
+
+    \caption{Temporal variation in extreme upward mFRR
+    capacity prices between SE1 and SE4.
+    Monthly differences are expressed in percentage
+    points, and intraday frequencies are grouped by
+    Swedish local clock hour.}
+
+    \label{fig:temporal_patterns}
+\end{figure*}
+
+Figure~\ref{fig:temporal_patterns} reveals substantial
+variation in the geographical difference across both
+calendar months and clock hours.
+
+The intraday disparity is particularly pronounced
+during evening hours, reaching approximately
+25.08 percentage points at 20:00.
+
+These patterns indicate that a constant conditional
+mean may inadequately represent the temporal structure
+of the paired differences, motivating further
+autocorrelation diagnostics.
+
+\subsection{Autocorrelation and Calendar Heterogeneity}
+
+\begin{figure}[htbp]
+    \centering
+
+    \includegraphics[width=\columnwidth]
+        {pictures/autocorrelation_comparison.png}
+
+    \caption{Lagged Pearson correlations of the
+    original hourly paired differences and residuals
+    after calendar mean adjustment. Correlations are
+    calculated using identical valid timestamp pairs
+    at each lag.}
+
+    \label{fig:acf}
+\end{figure}
+
+The original paired series exhibited substantial
+short-term autocorrelation and recurring peaks at
+approximately daily intervals
+(Figure~\ref{fig:acf}).
+
+Adjusting for empirical clock-hour means reduced
+the lag-one correlation only marginally, from
+0.634 to 0.621. The lag-24 correlation decreased
+from 0.368 to 0.332, while the correlation at 168 hours
+decreased from 0.170 to 0.121.
+
+The persistence of positive residual autocorrelation
+indicates that a common intraday mean structure alone
+is insufficient to account for the observed temporal
+association.
+
+These findings motivate resampling consecutive
+observations rather than treating individual hours
+as exchangeable. The substantial variation across
+months additionally motivates investigating
+month-stratified resampling.
+
+\begin{figure*}[t]
+    \centering
+
+    \begin{subfigure}[b]{0.42\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]
+            {pictures/bootstrap_standard_errors.png}
+        \caption{Bootstrap standard errors.}
+        \label{fig:bootstrap_se}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.54\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]
+            {pictures/bootstrap_confidence_intervals.png}
+        \caption{Bootstrap confidence intervals.}
+        \label{fig:bootstrap_ci}
+    \end{subfigure}
+
+    \caption{Sensitivity of bootstrap inference to
+    resampling design and block length. Each specification
+    is based on 10,000 bootstrap replications.
+    All intervals concern the same observed geographical
+    difference.}
+
+    \label{fig:bootstrap_sensitivity}
+\end{figure*}
+\subsection{Statistical Inference and Sensitivity Analysis}
+
+The calendar-aligned, month-stratified bootstrap with
+168-hour blocks yielded an estimated standard error
+of 0.937 percentage points.
+
+The corresponding mean-centred $95\%$ confidence
+interval was
+
+\[
+    [7.027,\;10.674]
+\]
+
+percentage points, with a one-sided $95\%$ lower
+confidence bound of 7.326 percentage points.
+
+None of the 10,000 centred bootstrap errors exceeded
+or equalled the observed test statistic, yielding
+
+\[
+    \widehat{p}=\frac{1}{10001}
+    \approx 10^{-4}.
+\]
+
+This represents the Monte Carlo resolution limit of
+the implemented procedure rather than an exact
+analytical $p$-value.
+
+The positive geographical difference is therefore
+supported under the reference bootstrap assumptions.
+
+As shown in Figure~\ref{fig:bootstrap_sensitivity},
+estimated sampling uncertainty varied considerably
+across resampling specifications.
+
+For pooled resampling, increasing the block length
+from 1 to 336 hours increased the estimated standard
+error from 0.330 to 1.856 percentage points,
+approximately a 5.6-fold increase.
+
+This demonstrates the sensitivity of uncertainty
+estimation to the treatment of temporal structure.
+
+Month-stratified resampling produced smaller standard
+errors than pooled resampling at longer block lengths,
+consistent with differences in the treatment of
+calendar composition.
+
+Nevertheless, all investigated confidence intervals
+remained above zero, suggesting robustness of the
+positive geographical difference across the
+considered specifications.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Sensitivity to the extreme-price threshold.
+    Differences and confidence intervals are expressed
+    in percentage points.}
+    \label{tab:threshold_sensitivity}
+
+    \begin{tabular}{rrrr}
+        \toprule
+        Quantile & Threshold & Difference & 95\% CI \\
+        \midrule
+        0.90 & -- & -- & -- \\
+        0.95 & -- & 8.90 & [7.03,10.67] \\
+        0.99 & -- & -- & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+The analysis demonstrates that the observed geographical
+disparity is comparatively robust, whereas its estimated
+sampling uncertainty is sensitive to methodological
+assumptions.
+
+The difference between independent hourly resampling
+and longer-block resampling illustrates the potential
+consequences of neglecting temporal structure.
+
+However, positive pooled autocorrelation should not
+be interpreted exclusively as evidence of serial
+dependence. The observed calendar heterogeneity and
+residual autocorrelation diagnostics indicate that
+multiple forms of temporal structure may contribute
+to the empirical association.
+
+Monthly stratification preserves calendar composition
+but does not preserve dependence across month
+boundaries. Furthermore, the decline in estimated
+standard errors at the longest stratified block
+length may reflect finite-sample limitations, since
+only approximately two 336-hour blocks fit within
+each month.
+
+Consequently, smaller standard errors should not
+automatically be interpreted as evidence of a more
+appropriate resampling design.
+
+The extreme-price threshold was estimated empirically
+and subsequently held fixed during bootstrap resampling.
+Consequently, uncertainty associated with threshold
+estimation is not fully propagated into the reported
+confidence intervals.
+
+Moreover, calendar alignment is defined in UTC and
+does not necessarily preserve Swedish local clock-hour
+alignment across daylight-saving transitions.
+
+The analysis covers a single study period and therefore
+cannot establish that observed monthly differences
+represent recurring annual seasonality. Generalisation
+to future market conditions requires additional
+assumptions.
+
+Finally, the observational dataset identifies
+geographical differences in extreme capacity-price
+frequencies but does not establish their causal
+mechanisms or imply corresponding differences in
+physical electricity shortages.
+
+The realised difference within the observed delivery
+hours is a descriptive property of the dataset and
+does not itself require probabilistic inference.
+
+The bootstrap instead addresses uncertainty under
+a stochastic representation of the underlying market
+process. Its interpretation therefore depends on
+assumptions concerning temporal stability, dependence
+and the representativeness of available observations.
+\section{Conclusion}
+\label{sec:conclusion}
+
+Extreme upward mFRR capacity prices occurred more
+frequently in SE4 than in SE1 during the investigated
+period, with an observed difference of 8.90 percentage
+points.
+
+Although estimated uncertainty varied substantially
+with the treatment of temporal dependence and calendar
+heterogeneity, the positive geographical difference
+was robust across the investigated bootstrap
+specifications.
+
+The findings highlight the importance of critically
+evaluating statistical assumptions when analysing
+temporally structured electricity market data.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

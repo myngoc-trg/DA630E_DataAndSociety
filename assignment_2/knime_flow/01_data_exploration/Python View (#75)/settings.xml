@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.knime.org/2008/09/XMLConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.knime.org/2008/09/XMLConfig http://www.knime.org/XMLConfig_2008_09.xsd" key="settings.xml">
+    <entry key="node_file" type="xstring" value="settings.xml"/>
+    <config key="flow_stack"/>
+    <config key="internal_node_subsettings">
+        <entry key="memory_policy" type="xstring" value="CacheSmallInMemory"/>
+    </config>
+    <config key="model">
+        <entry key="python3_command" type="xstring" value=""/>
+        <entry key="script" type="xstring" value="import knime.scripting.io as knio%%00010import pandas as pd%%00010import numpy as np%%00010import matplotlib.pyplot as plt%%00010%%00010# Read bootstrap summary table%%00010df = knio.input_tables[0].to_pandas()%%00010%%00010# Sort by bootstrap design and block length%%00010df = df.sort_values(%%00010    [&quot;bootstrap_design&quot;, &quot;block_hours&quot;]%%00010).reset_index(drop=True)%%00010%%00010# More readable design names%%00010design_labels = {%%00010    &quot;pooled&quot;: &quot;Pooled&quot;,%%00010    &quot;monthly&quot;: &quot;Month-stratified&quot;,%%00010    &quot;monthly_day_aligned&quot;: &quot;Calendar-aligned&quot;%%00010}%%00010%%00010design_colors = {%%00010    &quot;pooled&quot;: &quot;#4477AA&quot;,%%00010    &quot;monthly&quot;: &quot;#228833&quot;,%%00010    &quot;monthly_day_aligned&quot;: &quot;#CC6677&quot;%%00010}%%00010%%00010# Create labels for the vertical axis%%00010df[&quot;label&quot;] = (%%00010    df[&quot;bootstrap_design&quot;].map(design_labels)%%00010    + &quot; | &quot;%%00010    + df[&quot;block_hours&quot;].astype(str)%%00010    + &quot; h&quot;%%00010)%%00010%%00010# Create vertical positions%%00010y = np.arange(len(df))%%00010%%00010# Create figure%%00010fig, ax = plt.subplots(figsize=(11, 8))%%00010%%00010# Plot each bootstrap design separately%%00010for design, group in df.groupby(&quot;bootstrap_design&quot;):%%00010%%00010    positions = group.index.to_numpy()%%00010%%00010    # Confidence intervals%%00010    ax.hlines(%%00010        y=positions,%%00010        xmin=group[&quot;ci_95_lower_pp&quot;],%%00010        xmax=group[&quot;ci_95_upper_pp&quot;],%%00010        color=design_colors[design],%%00010        linewidth=2%%00010    )%%00010%%00010    # Observed point estimates%%00010    ax.scatter(%%00010        group[&quot;delta_hat_pp&quot;],%%00010        positions,%%00010        color=design_colors[design],%%00010        s=45,%%00010        label=design_labels[design],%%00010        zorder=3%%00010    )%%00010%%00010# Null hypothesis reference line%%00010ax.axvline(%%00010    0,%%00010    color=&quot;black&quot;,%%00010    linestyle=&quot;--&quot;,%%00010    linewidth=1,%%00010    label=&quot;Null boundary&quot;%%00010)%%00010%%00010# Observed estimate reference line%%00010ax.axvline(%%00010    df[&quot;delta_hat_pp&quot;].iloc[0],%%00010    color=&quot;grey&quot;,%%00010    linestyle=&quot;:&quot;,%%00010    linewidth=1%%00010)%%00010%%00010# Vertical axis%%00010ax.set_yticks(y)%%00010ax.set_yticklabels(df[&quot;label&quot;])%%00010ax.invert_yaxis()%%00010%%00010# Labels and title%%00010ax.set_xlabel(%%00010    &quot;p_SE4 - p_SE1 (%)&quot;%%00010)%%00010%%00010ax.set_title(%%00010    &quot;95% Bootstrap Confidence Intervals\n&quot;%%00010    &quot;Across Resampling Designs and Block Lengths&quot;%%00010)%%00010%%00010ax.set_xlim(left=-0.5)%%00010%%00010ax.grid(%%00010    axis=&quot;x&quot;,%%00010    alpha=0.2%%00010)%%00010%%00010%%00010plt.tight_layout()%%00010%%00010# Return figure to KNIME Python View%%00010knio.output_view = knio.view_matplotlib(fig)"/>
+    </config>
+    <config key="variables">
+        <entry key="version" type="xstring" value="V_2019_09_13"/>
+        <config key="tree">
+            <config key="python3_command">
+                <entry key="used_variable" type="xstring" value=""/>
+                <entry key="used_variable_flawed" type="xboolean" value="false"/>
+                <entry key="exposed_variable" type="xstring" isnull="true" value=""/>
+            </config>
+        </config>
+    </config>
+    <entry key="customDescription" type="xstring" isnull="true" value=""/>
+    <entry key="state" type="xstring" value="EXECUTED"/>
+    <entry key="factory" type="xstring" value="org.knime.python3.scripting.nodes2.view.PythonViewNodeFactory"/>
+    <entry key="node-name" type="xstring" value="Python View"/>
+    <entry key="node-bundle-name" type="xstring" value="KNIME Python 3 - Scripting Nodes"/>
+    <entry key="node-bundle-symbolic-name" type="xstring" value="org.knime.python3.scripting.nodes"/>
+    <entry key="node-bundle-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-bundle-version" type="xstring" value="5.12.1.v202611091058"/>
+    <entry key="node-feature-name" type="xstring" value="KNIME Python Integration"/>
+    <entry key="node-feature-symbolic-name" type="xstring" value="org.knime.features.python3.scripting.feature.group"/>
+    <entry key="node-feature-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-feature-version" type="xstring" value="5.12.1.v202611091058"/>
+    <config key="factory_settings"/>
+    <config key="node_creation_config">
+        <config key="Python environment"/>
+        <config key="Input object (pickled)"/>
+        <config key="Input table">
+            <config key="port_0">
+                <entry key="object_class" type="xstring" value="org.knime.core.node.BufferedDataTable"/>
+            </config>
+        </config>
+        <config key="Output image"/>
+    </config>
+    <entry key="name" type="xstring" value="Python View"/>
+    <entry key="hasContent" type="xboolean" value="true"/>
+    <entry key="isInactive" type="xboolean" value="false"/>
+    <config key="ports"/>
+    <config key="filestores">
+        <entry key="file_store_location" type="xstring" isnull="true" value=""/>
+        <entry key="file_store_id" type="xstring" value="7209dfd2-01c6-4def-8656-efe60a1fbdcd"/>
+    </config>
+</config>

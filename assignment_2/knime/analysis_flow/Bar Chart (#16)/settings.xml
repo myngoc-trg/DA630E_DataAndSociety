@@ -64,6 +64,21 @@
         <entry key="enableAnimation" type="xboolean" value="true"/>
     </config>
     <config key="view_variables"/>
+    <config key="nodeAnnotation">
+        <entry key="text" type="xstring" value="Compare bidding zones"/>
+        <entry key="contentType" type="xstring" value="text/plain"/>
+        <entry key="bgcolor" type="xint" value="16777215"/>
+        <entry key="x-coordinate" type="xint" value="2601"/>
+        <entry key="y-coordinate" type="xint" value="1479"/>
+        <entry key="width" type="xint" value="160"/>
+        <entry key="height" type="xint" value="18"/>
+        <entry key="alignment" type="xstring" value="CENTER"/>
+        <entry key="borderSize" type="xint" value="0"/>
+        <entry key="borderColor" type="xint" value="16777215"/>
+        <entry key="defFontSize" type="xint" value="11"/>
+        <entry key="annotation-version" type="xint" value="20230412"/>
+        <config key="styles"/>
+    </config>
     <entry key="customDescription" type="xstring" isnull="true" value=""/>
     <entry key="state" type="xstring" value="EXECUTED"/>
     <entry key="factory" type="xstring" value="org.knime.base.views.node.barchart.BarChartNodeFactory"/>
@@ -102,6 +117,6 @@
     </config>
     <config key="filestores">
         <entry key="file_store_location" type="xstring" isnull="true" value=""/>
-        <entry key="file_store_id" type="xstring" value="81a4db00-36de-42e4-8538-a6bfab95332c"/>
+        <entry key="file_store_id" type="xstring" value="174c64d6-e2b6-4b79-8918-1a2801fca416"/>
     </config>
 </config>

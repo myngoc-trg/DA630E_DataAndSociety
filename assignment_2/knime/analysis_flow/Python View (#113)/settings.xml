@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.knime.org/2008/09/XMLConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.knime.org/2008/09/XMLConfig http://www.knime.org/XMLConfig_2008_09.xsd" key="settings.xml">
+    <entry key="node_file" type="xstring" value="settings.xml"/>
+    <config key="flow_stack"/>
+    <config key="internal_node_subsettings">
+        <entry key="memory_policy" type="xstring" value="CacheSmallInMemory"/>
+    </config>
+    <config key="model">
+        <entry key="python3_command" type="xstring" value=""/>
+        <entry key="script" type="xstring" value="import knime.scripting.io as knio%%00010import matplotlib.pyplot as plt%%00010import numpy as np%%00010%%00010df = knio.input_tables[0].to_pandas()%%00010plt.style.use(&quot;seaborn-v0_8-colorblind&quot;)%%00010%%00010key = &quot;year_month&quot;%%00010df = df.sort_values(key)%%00010fig, ax = plt.subplots(figsize=(4.0,2.15))%%00010x = np.arange(len(df)) if key == &quot;year_month&quot; else df[key].to_numpy()%%00010for z in [&quot;SE1&quot;,&quot;SE2&quot;,&quot;SE3&quot;,&quot;SE4&quot;]:%%00010    ax.plot(x, 100.0 * df[f&quot;Mean(is_extreme95_{z})&quot;], label=z, linewidth=1.6)%%00010if key == &quot;year_month&quot;:%%00010    ax.set_xticks(x, [s[5:] for s in df[key]])%%00010else:%%00010    ax.set_xticks(range(0,24,3))%%00010ax.set_xlabel(&quot;UTC month&quot;)%%00010ax.set_ylabel(&quot;Extreme-price frequency (%)&quot;)%%00010ax.set_ylim(bottom=0)%%00010ax.set_xlim(1, 11)%%00010ax.legend(ncol=4,frameon=False,loc=&quot;lower center&quot;,bbox_to_anchor=(.5,1.015),fontsize=8)%%00010ax.spines[[&quot;top&quot;,&quot;right&quot;]].set_visible(False)%%00010ax.grid(axis=&quot;y&quot;,alpha=.15)%%00010fig.tight_layout()%%00010knio.output_view = knio.view_matplotlib(fig)%%00010"/>
+    </config>
+    <config key="variables">
+        <entry key="version" type="xstring" value="V_2019_09_13"/>
+        <config key="tree">
+            <config key="python3_command">
+                <entry key="used_variable" type="xstring" value=""/>
+                <entry key="used_variable_flawed" type="xboolean" value="false"/>
+                <entry key="exposed_variable" type="xstring" isnull="true" value=""/>
+            </config>
+        </config>
+    </config>
+    <config key="nodeAnnotation">
+        <entry key="text" type="xstring" value="Plot monthly frequencies"/>
+        <entry key="contentType" type="xstring" value="text/plain"/>
+        <entry key="bgcolor" type="xint" value="16777215"/>
+        <entry key="x-coordinate" type="xint" value="2360"/>
+        <entry key="y-coordinate" type="xint" value="1140"/>
+        <entry key="width" type="xint" value="160"/>
+        <entry key="height" type="xint" value="17"/>
+        <entry key="alignment" type="xstring" value="CENTER"/>
+        <entry key="borderSize" type="xint" value="0"/>
+        <entry key="borderColor" type="xint" value="16777215"/>
+        <entry key="defFontSize" type="xint" value="11"/>
+        <entry key="annotation-version" type="xint" value="20230412"/>
+        <config key="styles"/>
+    </config>
+    <entry key="customDescription" type="xstring" value="Plot monthly frequencies. Use complete hours for monthly and Swedish-clock-hour profiles. These figures describe the response before inference. Report: §4.1; Figure 3."/>
+    <entry key="state" type="xstring" value="EXECUTED"/>
+    <entry key="factory" type="xstring" value="org.knime.python3.scripting.nodes2.view.PythonViewNodeFactory"/>
+    <entry key="node-name" type="xstring" value="Python View"/>
+    <entry key="node-bundle-name" type="xstring" value="KNIME Python 3 - Scripting Nodes"/>
+    <entry key="node-bundle-symbolic-name" type="xstring" value="org.knime.python3.scripting.nodes"/>
+    <entry key="node-bundle-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-bundle-version" type="xstring" value="5.12.1.v202611091058"/>
+    <entry key="node-feature-name" type="xstring" value="KNIME Python Integration"/>
+    <entry key="node-feature-symbolic-name" type="xstring" value="org.knime.features.python3.scripting.feature.group"/>
+    <entry key="node-feature-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-feature-version" type="xstring" value="5.12.1.v202611091058"/>
+    <config key="factory_settings"/>
+    <config key="node_creation_config">
+        <config key="Python environment"/>
+        <config key="Input object (pickled)"/>
+        <config key="Input table">
+            <config key="port_0">
+                <entry key="object_class" type="xstring" value="org.knime.core.node.BufferedDataTable"/>
+            </config>
+        </config>
+        <config key="Output image"/>
+    </config>
+    <entry key="name" type="xstring" value="Python View"/>
+    <entry key="hasContent" type="xboolean" value="true"/>
+    <entry key="isInactive" type="xboolean" value="false"/>
+    <config key="ports"/>
+    <config key="filestores">
+        <entry key="file_store_location" type="xstring" isnull="true" value=""/>
+        <entry key="file_store_id" type="xstring" value="3c8ffc41-3f79-400e-ae55-83303cd6d9ae"/>
+    </config>
+</config>

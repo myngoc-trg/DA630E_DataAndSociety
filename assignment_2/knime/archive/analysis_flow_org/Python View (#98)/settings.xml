@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.knime.org/2008/09/XMLConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.knime.org/2008/09/XMLConfig http://www.knime.org/XMLConfig_2008_09.xsd" key="settings.xml">
+    <entry key="node_file" type="xstring" value="settings.xml"/>
+    <config key="flow_stack"/>
+    <config key="internal_node_subsettings">
+        <entry key="memory_policy" type="xstring" value="CacheSmallInMemory"/>
+    </config>
+    <config key="model">
+        <entry key="python3_command" type="xstring" value=""/>
+        <entry key="script" type="xstring" value="import knime.scripting.io as knio%%00010import matplotlib.pyplot as plt%%00010%%00010df = knio.input_tables[0].to_pandas()%%00010%%00010df = df.sort_values(&quot;lag_hours&quot;)%%00010%%00010# Create figure%%00010fig, ax = plt.subplots(figsize=(8, 3.5))%%00010%%00010ax.plot(%%00010    df[&quot;lag_hours&quot;],%%00010    df[&quot;acf_original&quot;],%%00010    label=&quot;Unadjusted&quot;,%%00010    color=&quot;#5069B5&quot;,%%00010    linewidth=1.6%%00010)%%00010%%00010ax.plot(%%00010    df[&quot;lag_hours&quot;],%%00010    df[&quot;acf_residual&quot;],%%00010    label=&quot;Intraday-adjusted&quot;,%%00010    color=&quot;#70A65B&quot;,%%00010    linewidth=1.6%%00010)%%00010%%00010%%00010ax.axhline(0, color=&quot;grey&quot;, linewidth=0.8)%%00010%%00010#ax.set_xlabel(&quot;Lag (hours)&quot;, fontsize=11)%%00010#ax.set_ylabel(&quot;Autocorrelation&quot;, fontsize=11)%%00010%%00010ax.set_xlim(0, 72)%%00010ax.set_ylim(-0.05, 0.60)%%00010%%00010ax.set_xticks(range(0, 73, 12))%%00010%%00010# Formatting%%00010ax.grid(alpha=0.2)%%00010#ax.spines[[&quot;top&quot;, &quot;right&quot;]].set_visible(False)%%00010ax.tick_params(%%00010    axis=&quot;both&quot;,%%00010    labelsize=14,%%00010    length=6,%%00010    width=1.2%%00010)%%00010%%00010#ax.legend(loc=&quot;upper right&quot;,frameon=False,fontsize=10)%%00010%%00010fig.tight_layout()%%00010%%00010# KNIME output%%00010knio.output_view = knio.view_matplotlib(fig)"/>
+    </config>
+    <config key="variables">
+        <entry key="version" type="xstring" value="V_2019_09_13"/>
+        <config key="tree">
+            <config key="python3_command">
+                <entry key="used_variable" type="xstring" value=""/>
+                <entry key="used_variable_flawed" type="xboolean" value="false"/>
+                <entry key="exposed_variable" type="xstring" isnull="true" value=""/>
+            </config>
+        </config>
+    </config>
+    <entry key="customDescription" type="xstring" isnull="true" value=""/>
+    <entry key="state" type="xstring" value="EXECUTED"/>
+    <entry key="factory" type="xstring" value="org.knime.python3.scripting.nodes2.view.PythonViewNodeFactory"/>
+    <entry key="node-name" type="xstring" value="Python View"/>
+    <entry key="node-bundle-name" type="xstring" value="KNIME Python 3 - Scripting Nodes"/>
+    <entry key="node-bundle-symbolic-name" type="xstring" value="org.knime.python3.scripting.nodes"/>
+    <entry key="node-bundle-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-bundle-version" type="xstring" value="5.12.1.v202611091058"/>
+    <entry key="node-feature-name" type="xstring" value="KNIME Python Integration"/>
+    <entry key="node-feature-symbolic-name" type="xstring" value="org.knime.features.python3.scripting.feature.group"/>
+    <entry key="node-feature-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-feature-version" type="xstring" value="5.12.1.v202611091058"/>
+    <config key="factory_settings"/>
+    <config key="node_creation_config">
+        <config key="Python environment"/>
+        <config key="Input object (pickled)"/>
+        <config key="Input table">
+            <config key="port_0">
+                <entry key="object_class" type="xstring" value="org.knime.core.node.BufferedDataTable"/>
+            </config>
+        </config>
+        <config key="Output image"/>
+    </config>
+    <entry key="name" type="xstring" value="Python View"/>
+    <entry key="hasContent" type="xboolean" value="true"/>
+    <entry key="isInactive" type="xboolean" value="false"/>
+    <config key="ports"/>
+    <config key="filestores">
+        <entry key="file_store_location" type="xstring" isnull="true" value=""/>
+        <entry key="file_store_id" type="xstring" value="18743768-9b52-4f32-b6bf-1952ce75ae01"/>
+    </config>
+</config>

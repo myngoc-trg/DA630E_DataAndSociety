@@ -1,254 +1,205 @@
 \documentclass[11pt,a4paper]{article}
-
-% Page layout
-\usepackage[margin=2cm]{geometry}
-
-\usepackage{comment}
-% Mathematical notation
-\usepackage{amsmath}
-\usepackage{amssymb}
-\usepackage{mathtools}
-
-% Fonts and typography
+%\usepackage[margin=16mm,top=15mm,bottom=15mm]{geometry}
+\usepackage[margin=19mm,top=15mm,bottom=15mm]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{microtype}
-\usepackage[numbers,sort&compress]{natbib}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,array,xcolor}
+
+\usepackage{verbatim}
 \usepackage[hidelinks]{hyperref}
-% Figures
-\usepackage{graphicx}
-\usepackage{subcaption}
-\usepackage{caption}
-\graphicspath{{figures/}}
-
-% Tables
-\usepackage{booktabs}
-\usepackage{tabularx}
-\usepackage{siunitx}
-
-% References and hyperlinks
-\usepackage[numbers,sort&compress]{natbib}
-\usepackage[hidelinks]{hyperref}
-
-% Formatting
-\setlength{\parindent}{1em}
-\setlength{\parskip}{0pt}
-
-\captionsetup{
-    font=small,
-    labelfont=bf
-}
+\usepackage[font=small,labelfont=bf,skip=3pt,hypcap=false]{caption}
 \usepackage{titlesec}
 
-\titleformat{\section}
-    {\large\bfseries}{\thesection}{0.5em}{}
+\usepackage{wrapfig}
 
-\titleformat{\subsection}
-    {\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\usepackage[
+    backend=biber,
+    style=authoryear,
+    sorting=nyt,
+    giveninits=true,
+    uniquename=init,
+    maxcitenames=2,
+    maxbibnames=99,
+    doi=true,
+    url=true
+]{biblatex}
 
-\titleformat{\subsubsection}
-    {\normalsize\bfseries}{\thesubsubsection}{0.5em}{}
+\addbibresource{references.bib}
 
+\DeclareDelimFormat{nameyeardelim}{\addcomma\space}
+
+% Section spacing
 \titlespacing*{\section}{0pt}{6pt}{3pt}
-\titlespacing*{\subsection}{0pt}{5pt}{2pt}
-\titlespacing*{\subsubsection}{0pt}{4pt}{2pt}
+\titlespacing*{\subsection}{0pt}{4pt}{2pt}
 
-\setlength{\jot}{1pt}
+% Paragraph spacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
 
-\usepackage{enumitem}
+% Equation spacing
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{2pt}
 
-\setlist{
-    nosep,
-    leftmargin=*,
-    topsep=3pt
-}
+% Figure and table spacing
+\setlength{\textfloatsep}{4pt}
+\setlength{\intextsep}{4pt}
+\setlength{\floatsep}{4pt}
 
-\setlength{\floatsep}{6pt}
-\setlength{\textfloatsep}{6pt}
-\setlength{\intextsep}{6pt}
+% Slightly tighter line spacing
+\linespread{0.97}
 
-\captionsetup{
-    font=small,
-    labelfont=bf,
-    skip=3pt
-}
-% Frequently used mathematical notation
+% Bibliography spacing
+\setlength{\bibitemsep}{1pt}
+\setlength{\bibparsep}{0pt}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Var}{\operatorname{Var}}
 \newcommand{\Cov}{\operatorname{Cov}}
 \newcommand{\Corr}{\operatorname{Corr}}
-
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Oset}{\mathcal{O}}
+\newcommand{\Tset}{\mathcal{T}}
 \newcommand{\SE}{\operatorname{SE}}
-
+\setlength{\emergencystretch}{1em}
 
 \begin{document}
-\raggedbottom
-\normalsize
-\vspace*{-2cm}
 \begin{center}
-    {\Large\bfseries When Balancing Gets Expensive\par}
-    \vspace{2pt}
-
-    {\normalsize
-    A Dependence-Aware Statistical Analysis of
-    Extreme mFRR Capacity Prices in Sweden\par}
-    \vspace{6pt}
-
-    Nancy Truong \quad and \quad Mina\par
-    \vspace{2pt}
-
-    {\small Malmö University --
-    Assignment 2, December 2026\par}
+{\LARGE\bfseries When Balancing Gets Expensive\par}
+\vspace{3pt}
+{\large Statistical Risk Analysis of Upward mFRR Capacity Procurement in Sweden\par}
+\vspace{4pt}
+Nancy Truong and Seyedeh Mina Mesbah\\[-1pt]
+%{\small Malm\"o University -- DA630E Data and Society -- Assignment 2}
 \end{center}
-\vspace{-10pt}
+\vspace{-6pt}
+\section{Research question}
+%Maintaining electricity balance requires sufficient reserve capacity at a reasonable cost. Svenska kraftn\"at procures upward manual Frequency Restoration Reserve (mFRR) capacity in advance to secure the ability to increase production or reduce consumption. Providers are paid for making capacity available; activated energy is remunerated separately \parencite{procurement}. Procurement expenditure therefore depends on both price and contracted volume. The analysis investigates regional differences in extreme upward mFRR capacity price frequency and associated monetary exposure, and whether including contracted volume changes which procurement observations should be prioritised for investigation.%The analysis investigates whether the frequency and monetary exposure of extreme upward mFRR capacity prices differ across Swedish bidding zones, and how accounting for volume changes the prioritisation of procurement observations for investigation.
 
-\setlength{\abovedisplayskip}{2pt}
-\setlength{\belowdisplayskip}{2pt}
-\setlength{\abovedisplayshortskip}{1pt}
-\setlength{\belowdisplayshortskip}{1pt}
-\setlength{\jot}{1pt}
+Maintaining electricity balance requires affordable
+reserve capacity. Svenska kraftn\"at procures upward
+manual Frequency Restoration Reserve (mFRR) capacity
+in advance to increase production or reduce consumption
+when needed. Providers are paid for availability,
+with activated energy remunerated separately
+\parencite{procurement}. Procurement expenditure depends on both price and contracted volume. The analysis investigates
+regional differences in extreme-price frequency and
+associated monetary exposure, and whether including
+contracted volume changes which procurement observations
+should be investigated first.
 
-\begin{abstract}
-% Write the abstract after completing the report.
-\end{abstract}
-
-\section{Introduction}
-- Global challenge: Secure and economically efficient electricity balancing during the energy transition
-
-- Specific empirical problem: Geographical variation in extreme balancing-capacity prices
-
-- Research question
-The analysis addresses two research questions.
-
-\begin{enumerate}
-    \item Are extreme upward mFRR capacity prices more
-    frequent in SE4 than in SE1 during January--November
-    2026?
-
-    \item How sensitive is statistical inference regarding
-    this geographical difference to assumptions about
-    temporal dependence, calendar structure and the
-    definition of extreme-price events?
-\end{enumerate}
 \section{Data and Preprocessing}
 \label{sec:data}
 
-The analysis uses publicly available hourly mFRR capacity market data published by Svenska kraftnät \citep{svk_mfrr}.
-% add data description, retrival date
-% data structure, original dimensions
-The primary analysis concerns upward prices during January-November 2026.
-%\subsection{Data Integrity and Temporal Alignment}
-We matched SE1 and SE4 observations using \texttt{start\_time\_utc} because the same local hour occurs twice when Sweden switches from summer time to winter time. Of the 8,016 hours in the study period, 7,924 had matched observations in both regions (98.85\% coverage). The remaining 92 hours were retained as missing values to preserve the correct time intervals between observations when calculating autocorrelations and performing block resampling.
-
-%Data filtering, aggregation and regional matching were performed using native KNIME nodes. Python Script nodes were used to calculate lagged Pearson correlations, adjust for intraday mean variation and implement the moving-block bootstrap.
-\section{Statistical Methodology}
-\label{sec:methodology}
-
-\subsection{Extreme Events and Paired Estimation}
-Let $P_{z,t}$ denote the upward mFRR capacity price in
-bidding zone $z\in\{\mathrm{SE1},\ldots,\mathrm{SE4}\}$
-at hour $t$. The extreme-price threshold is defined as
-$u=\widehat{Q}_{0.95}(\mathcal{P})$, where $\mathcal{P}$
-contains all available upward capacity prices across
-4 regions from January to November 2026.
-Zone-specific thresholds would yield approximately
-5\% exceedances in each zone, except for tied prices.
-A common threshold is therefore used to compare
-exceedances at the same price level.
+Svenska kraftn\"at's open \textit{mFRR Capacity Market}
+dataset \parencite{data} contains hourly marginal prices
+(EUR/MW) and contracted volumes (MW). The CSV contains
+196,284 records and 12 columns (17 Oct 2023--3 Dec 2026, UTC). Eight variables are retained: UTC timestamp,
+zone, reserve product, direction, price, volume and
+their units. Filtering to upward capacity in SE1--SE4
+from January to November 2026 leaves 31,972 observations.
+Variable hourly procurement demand introduced in
+mid-January 2026 \parencite{variable} means that
+procurement conditions cannot be assumed constant.
 
 
-Define the extreme-event indicator and paired difference as
+
+%The open \textit{mFRR Capacity Market} dataset \parencite{data} contains hourly marginal prices (EUR/MW) and contracted volumes (MW). The original  file contains 196,284 records and  12 columns from 17 October 2023 to 3 December 2026 (UTC). Eight variables are retained: UTC timestamp, bidding zone, reserve product, reserve direction, price, volume and their units. Upward capacity in SE1--SE4 from January to November 2026 yields 31,972 observations. A complete hourly UTC calendar is constructed independently of the observed timestamps to identify missing hours and ensure consistent regional matching. The introduction of variable hourly procurement demand in mid-January 2026 \cite{variable} means that constant procurement conditions cannot be assumed.
+
+An independent UTC calendar $\Tset$ contains $N=8{,}016$ hours, of which $n=7{,}924$ are observed in all four zones ($\Oset\subseteq\Tset$). Only SE1 has missing records (92). UTC avoids daylight-saving ambiguities, while Swedish clock hours describe intraday patterns. Total capacity payments use all available records, while regional comparisons use matched hours to ensure equal temporal coverage.
+
+The KNIME workflow uses native nodes for filtering, threshold calculation and response construction. SQL and Python Script nodes perform descriptive aggregation, temporal diagnostics, HAC inference, economic decomposition and robustness analysis.
+
+
+%Let $\Tset$ be the complete UTC calendar ($N=8{,}016$ hours), constructed independently of the records, and $\Oset\subseteq\Tset$ the hours observed in all four zones ($n=7{,}924$). SE1 has 92 missing records, while all other zones have full coverage. 
+
+\section{Responses and hypotheses}
+Let $P_{z,t}$ and $V_{z,t}$ denote price and contracted volume in zone $z$ at hour $t$, respectively. Estimated capacity payment is $C_{z,t}=P_{z,t}V_{z,t}$ (EUR). Let $\mathcal P$ contain all 31,972 observed upward capacity prices. The threshold $u=\widehat Q_{0.95}(\mathcal P)=60$ EUR/MW is the empirical 95th percentile, calculated by linear interpolation. The extreme-price indicator, price excess and monetary exposure, respectively, are
+
+%The threshold $u=\widehat Q_{0.95}(\mathcal P)=60$ EUR/MW is the empirical 95th percentile of all 31,972 upward capacity prices (linear interpolation). 
 \begin{equation}
-    I_{z,t}=\mathbf{1}\{P_{z,t}>u\},\qquad
-    D_t=I_{\mathrm{SE4},t}-I_{\mathrm{SE1},t}
-    \in\{-1,0,1\}.
-    \label{eq:paired_difference}
+ I_{z,t}=\ind\{P_{z,t}>u\},\qquad Q_{z,t}=(P_{z,t}-u)I_{z,t},\qquad E_{z,t}=V_{z,t}Q_{z,t}.
+ \label{eq:responses}
 \end{equation}
-If either price is unavailable, $D_t$ is recorded as missing.
-
-Let $\mathcal{T}$ denote the complete hourly UTC calendar and $\mathcal{O}\subseteq\mathcal{T}$ the set of hours with valid observations in both zones, with $N=|\mathcal{T}|$ and $n=|\mathcal{O}|$.
-
-The parameter of interest and its estimator are
+For either response $Y_{z,t}=I_{z,t}$ (frequency) or $E_{z,t}$ (exposure), the paired contrast between distinct zones $a$ and $b$ is $D_t=Y_{a,t}-Y_{b,t}$. The parameter, estimator and hypotheses are
 \begin{equation}
-    \Delta=\frac{1}{N}\sum_{t\in\mathcal{T}}\E[D_t],
+ \Delta=\frac1n\sum_{t\in\Oset}\E[D_t],\qquad
+ \widehat\Delta=\frac1n\sum_{t\in\Oset}D_t,\qquad H_0:\Delta=0\quad\text{vs.}\quad H_1:\Delta\ne0.
+ \label{eq:hyp}
+\end{equation}
+The frequency and exposure contrasts measure differences in average hourly exceedance probabilities and expected EUR/h, respectively. All $\binom{4}{2}=6$ regional pairs are tested for each response. Inference treats $\Oset$ and the estimated threshold $u$ as fixed, without assuming that observed hours represent missing hours.
+
+%The frequency contrast measures a difference in average hourly exceedance probabilities; the exposure contrast measures a difference in expected EUR per h. All $\binom42=6$ regional pairs are tested for each response. Inference treats $\Oset$ and the estimated threshold $u$ as fixed.  No representativeness of missing hours is assumed. %Sensitivity to missing observations is assessed separately.
+
+
+\section{Statistical inference with dependent observations}
+\subsection{Calendar adjustment and HAC variance}
+The variance of $\widehat\Delta$ depends on both individual
+variances and temporal covariances,
+\begin{equation}
+ \Var(\widehat\Delta)=\frac1{n^2}\sum_{t\in\Oset}\sum_{s\in\Oset}\Cov(D_t,D_s).
+ \label{eq:var}
+\end{equation}
+
+Assuming independent hours would omit the off-diagonal covariance terms. Pooled autocorrelation can also reflect systematic variation in $\E[D_t]$, even without serial dependence. To account for additive month and clock-hour effects, ordinary least squares (OLS) fits
+%Node: ACF with and without hourly seasonality
+%Observed temporal patterns may arise from systematic differences in expected values across months and clock hours, even in the absence of serial dependence. 
+
+\begin{equation}
+ D_t=x_t^\top\beta+\varepsilon_t,\qquad \E[\varepsilon_t]=0,\quad t\in\Oset,
+ \label{eq:ols}
+\end{equation}
+where $x_t$ contains an intercept and one-hot encoded UTC-month (10) and Swedish clock-hour (23) indicators, with the first category of each dropped. %The model assumes additive month and clock-hour effects and $\E[\varepsilon_t]=0$ for all $t\in\Oset$. %OLS residuals are used for HAC variance estimation to account for systematic variation in $\E[D_t]$.
+
+% Node: ACF with and without calendar seasonality
+%Autocorrelation is examined at lags of 1--672 hours under four specifications: without adjustment, with month effects only, with clock-hour effects only, and with both month and clock-hour effects. For the SE4--SE1 frequency contrast, joint adjustment reduces the lag-one correlation from 0.634 to 0.590 and the weekly correlation from 0.170 to 0.046. Similar patterns occur for SE4--SE2 and SE4--SE3. The remaining residual autocorrelation motivates variance estimation that accounts for temporal covariance.
+%Pearson correlations between available pairs at UTC lags 1--672 hours are compared for the SE4 frequency contrasts under four specifications: unadjusted, month only, clock hour only and both effects. For SE4--SE1, joint adjustment reduces lag-one correlation from 0.634 to 0.590 and weekly correlation from 0.170 to 0.046. Similar patterns occur for SE4--SE2 and SE4--SE3. Substantial short-lag association remains after adjustment.
+
+Pearson autocorrelations are compared before and after removing estimated month and clock-hour effects, using available pairs at UTC lags 1--672 hours. For SE4--SE1
+frequency, lag-one correlation decreases from 0.634 to
+0.590 and weekly correlation from 0.170 to 0.046, with
+similar patterns for SE4--SE2 and SE4--SE3. Persistent
+short-lag autocorrelation motivates heteroskedasticity
+and autocorrelation consistent (HAC) variance estimation.
+With an OLS intercept,
+$\sum_{t\in\Oset}(D_t-x_t^\top\widehat\beta)=0$. Hence, $\frac1n\sum_{t\in\Oset}x_t^\top\widehat\beta
+=\widehat\Delta$.Accounting for these effects changes the residuals
+but preserves $\widehat\Delta$.
+
+%Since the OLS model includes an intercept, $\sum_{t\in\Oset}(D_t-x_t^\top\widehat\beta)=0$. Hence, $\frac{1}{n}\sum_{t\in\Oset}x_t^\top\widehat\beta=\frac{1}{n}\sum_{t\in\Oset}D_t=\widehat\Delta$. Calendar adjustment therefore changes the residuals used for HAC variance estimation but preserves the point estimate and equal weighting of observed hours.
+
+The variance of $\widehat\Delta$ is estimated using the 
+Newey--West HAC estimator \parencite{nw}. Over the complete calendar 
+$t=1,\ldots,N$, define
+\begin{equation}
+    r_t=
+    \begin{cases}
+        D_t-x_t^\top\widehat\beta, & t\in\Oset,\\
+        0, & t\notin\Oset.
+    \end{cases}
+\end{equation}
+Zero residual contributions preserve actual lags without imputing missing responses. Define the lagged residual cross-products and HAC variance estimator as
+\begin{equation}
+    A(h)=\sum_{t=h+1}^{N}r_tr_{t-h},\qquad
+    \widehat{\Var}(\widehat\Delta)
+    =\frac{1}{n^2}\left[
+        A(0)+2\sum_{h=1}^{L}
+        \left(1-\frac{h}{L+1}\right)A(h)
+    \right].
+    \label{eq:hac}
+\end{equation}
+At the primary bandwidth $L=336$, the Bartlett weights in \eqref{eq:hac} are $1-\frac{24}{337}\approx0.929$ and $1-\frac{168}{337}\approx0.501$ at daily and weekly lags, respectively. Sensitivity is assessed for $L\in\{0,24,48,168,336,672\}$ and an intercept-only mean model. At $L=0$, serial covariance is ignored.
+
+
+Under adequate mean specification, sufficient moments, weak dependence, positive limiting variance and suitable bandwidth asymptotics, the test statistic under $H_0$ satisfies
+\begin{equation}
+    Z=\frac{\widehat\Delta}
+    {\sqrt{\widehat{\Var}(\widehat\Delta)}}
+    \xrightarrow{d}\mathcal N(0,1),
     \qquad
-    \widehat{\Delta}
-    =\frac{1}{n}\sum_{t\in\mathcal{O}}D_t.
-    \label{eq:estimator}
+    p=2[1-\Phi(|Z|)],
 \end{equation}
-Since $\E[D_t]=\Pr(P_{\mathrm{SE4},t}>u)
--\Pr(P_{\mathrm{SE1},t}>u)$, $\Delta$ represents the
-average difference in hourly exceedance probabilities
-between SE4 and SE1. The hypotheses are
-\begin{equation}
-    \begin{aligned}
-        H_0 &: \Delta(u) \leq 0, \\
-        H_1 &: \Delta(u) > 0.
-    \end{aligned}
-    \label{eq:hypotheses}
-\end{equation}
-The estimated threshold $u$ is held fixed throughout
-bootstrap resampling. Treating $u$ and $\mathcal{O}$ as fixed,
-$\widehat{\Delta}$ is unbiased for $\Delta$ if
-the average of $\E[D_t]$ is the same for observed
-and missing hours.
+where $\Phi$ is the standard normal CDF and $p$ is the approximate two-sided p-value. The frequency contrast is bounded and therefore has finite moments, whereas finite-moment conditions for monetary exposure must be assumed.
 \begin{comment}
-    Let $\mathcal{O}\subseteq\mathcal{T}$ denote the
-set of valid paired observations, with
-$n=|\mathcal{O}|$. The observed estimator is
-
-\begin{equation}
-    \widehat{\Delta}
-    =
-    \frac{1}{n}\sum_{t\in\mathcal{O}} X_t.
-    \label{eq:estimator}
-\end{equation}
-
-Inference for the complete-calendar parameter requires
-the available paired observations to be sufficiently
-representative of the target market conditions.
-The sensitivity of the realised geographical difference
-to unavailable observations is therefore examined
-separately.
-
-To assess sensitivity to incomplete data without
-specifying a missingness mechanism, let
-$S_{\mathrm{obs}}=\sum_{t\in\mathcal{O}}X_t$
-and $m=N-n$.
-
-Since each unavailable paired difference belongs to
-$\{-1,0,1\}$, the realised complete-period mean
-$\overline{X}_{\mathrm{full}}$ satisfies
-
-\begin{equation}
-    \frac{S_{\mathrm{obs}}-m}{N}
-    \leq
-    \overline{X}_{\mathrm{full}}
-    \leq
-    \frac{S_{\mathrm{obs}}+m}{N}.
-    \label{eq:missing_bounds}
-\end{equation}
-
-These deterministic bounds assess robustness to
-unavailable observations while holding the extreme-price
-threshold fixed. They do not represent confidence
-intervals for $\Delta(u)$.
-
-
-
-Assuming a paired difference exists at every calendar
-hour, $D_t\in\{-1,0,1\}$ gives the deterministic bounds
-\begin{equation}
-    \frac{n\widehat{\Delta}-(N-n)}{N}
-    \leq\overline{D}_{\mathrm{full}}\leq
-    \frac{n\widehat{\Delta}+(N-n)}{N},
-    \label{eq:missing_bounds}
-\end{equation}
-where $\overline{D}_{\mathrm{full}}$ denotes the realised
-complete-calendar mean. These bounds require no assumption
-on the missingness mechanism.
-\end{comment}
-
 
 \subsection{Temporal Association and Mean Heterogeneity}
 \label{sec:temporal}
@@ -296,6 +247,9 @@ clock hour $h$.
 Autocorrelations of $D_t$ and $R_t$ are compared
 using identical matched pairs for $k=1,\ldots,672$
 hours (28 days).
+\end{comment}
+
+
 
 
 \begin{comment}
@@ -321,445 +275,267 @@ These residual series were used exclusively as temporal
 diagnostics and not as replacements for the original
 paired differences in statistical inference.
 \end{comment}
+\subsection{Multiple comparisons}
+The Holm--Bonferroni procedure \parencite{holm} is applied
+at a nominal family-wise significance level of $\alpha=0.05$,
+separately for the six frequency and six exposure comparisons. For ordered p-values $p_{(1)}\leq\cdots\leq p_{(6)}$,
+hypotheses are rejected sequentially while
+$p_{(i)}\leq\alpha/(7-i)$.
+Dependence between tests is allowed if individual p-values are valid. Joint correction of all twelve tests is also assessed.
 
-
-\subsection{Moving-block bootstrap}
-Independent resampling does not preserve the temporal dependence between observations. A moving-block bootstrap was therefore applied by sampling consecutive blocks of
-length $L$ with replacement, retaining missing positions
-\citep{kunsch1989,lahiri2003}. Three resampling designs
-were considered: (i) pooled, with blocks sampled across the entire study period;
-(ii) monthly, with blocks sampled within each UTC month;
-and (iii) day-aligned, with monthly block starts restricted
-to midnight UTC. Candidate block starts are separated by
-one hour in (i) and (ii), and 24 hours in (iii).
-Sampled blocks are concatenated, with the final block
-truncated to preserve the calendar length of each stratum.
-
-For each design and block length
-$L\in\{1,24,48,168,336\}$ hours, $B=10{,}000$
-bootstrap replications were generated (seed 42).
-For $L=1$, the midnight restriction is removed,
-making designs (ii) and (iii) equivalent.
-
-The bootstrap estimate $\widehat{\Delta}^{*(b)}$ is
-the mean of the matched paired differences in replication
-$b$. The standard error of $\widehat{\Delta}$ is
-estimated by the sample standard deviation of the
-$B$ bootstrap estimates. Define the centred bootstrap
-errors as $e_b^*=\widehat{\Delta}^{*(b)}-\overline{\Delta}^*$,
-where $\overline{\Delta}^*
-=B^{-1}\sum_{b=1}^{B}\widehat{\Delta}^{*(b)}$. Let $q_\gamma^*$ is the empirical $\gamma$-quantile
-of the centred errors. The mean-centred basic-style
-confidence interval and approximate one-sided $p$-value
-at the null boundary $\Delta=0$ are
-
-\begin{align}
-    \mathrm{CI}_{95\%}
-    &=[\widehat{\Delta}-q_{0.975}^*,
-       \widehat{\Delta}-q_{0.025}^*],
-    \label{eq:ci}\\
-    \widehat{p}
-    &=\frac{1+\sum_{b=1}^{B}
-      \mathbf{1}\{e_b^*\geq\widehat{\Delta}\}}{B+1},
-    \qquad \alpha=0.05.
-    \label{eq:p}
-\end{align}
-The plus-one correction avoids reporting zero
-$p$-values from a finite simulation
-(cf.~\citealp{phipson2010}).
-
-The day-aligned design with $L=168$ hours was selected
-as the reference specification to retain consecutive
-observations over seven days, monthly calendar lengths
-and UTC clock-hour alignment. The remaining specifications
-are used to assess the sensitivity of inference to block
-length and resampling restrictions.
 
 \section{Results}
 \label{sec:results}
-\subsection{Geographical Difference and Temporal Structure}
-Among the 7,924 matched hours, SE1 had 196 extreme observations (2.47\%) and SE4 had 901 (11.37\%). The estimated geographical difference was
-\[
-    \widehat{\Delta}
-    =\frac{1}{n}\sum_{t\in\mathcal{O}}D_t
-    = \frac{901-196}{7924}
-    = 0.08897.
-\]
-The extreme-price frequency in SE4 thus exceeds that
-in SE1 by 8.90 percentage points (pp).
+% Nodes:
+% SQL: Calculate zone frequencies and n_extremes
+%SQL: Calculate zone frequencies and n_extremes
+%SQL: Summarise payment shares (total & extreme)
+%SQL: Decompose economic exposure
+Across the 7,924 matched hours, the exceedance frequencies are 2.47\%, 2.61\%, 3.29\% and 11.37\% in SE1--SE4, respectively. Of all 31,972 available observations, 1,573 (4.92\%) exceed the threshold and account for EUR 35.05 million (36.83\%) of the estimated EUR 95.16 million in total capacity payments. Total monetary exposure is EUR 12.66 million.
 
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\captionof{table}{Regional contrasts under model~\eqref{eq:ols}: HAC standard errors ($L=336$) and Holm-adjusted p-values.}
+\label{tab:tests}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+&\multicolumn{3}{c}{Frequency contrast (pp)}&\multicolumn{3}{c}{Exposure contrast (EUR/h)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Comparison & $\widehat\Delta$ & SE & Adj. $p$ & $\widehat\Delta$ & SE & Adj. $p$\\
+\midrule
+SE2--SE1 & 0.14 & 0.09 & .129 & $-11.03$ & 11.31 & .330\\
+SE3--SE1 & 0.82 & 0.18 & $<.001$ & 527.84 & 88.18 & $<.001$\\
+SE4--SE1 & 8.90 & 0.91 & $<.001$ & 721.83 & 92.42 & $<.001$\\
+SE3--SE2 & 0.68 & 0.14 & $<.001$ & 538.87 & 93.65 & $<.001$\\
+SE4--SE2 & 8.76 & 0.89 & $<.001$ & 732.86 & 93.30 & $<.001$\\
+SE4--SE3 & 8.08 & 0.89 & $<.001$ & 193.99 & 110.90 & .160\\
+\bottomrule
+\end{tabular}
+% Existing caption, label and tabular environment
+
+\end{minipage}
+\end{center}
+
+
+
+At $L=336$, five frequency and four exposure comparisons reject $H_0$ (Table~\ref{tab:tests}). The estimated SE4--SE3 frequency contrast is 8.08 pp, but the exposure contrast is not significant ($p_{\mathrm{adj}}=0.160$, pointwise 95\% CI: $[-23.37,411.36]$ EUR/h). %Why is the exposure difference relatively small despite the large frequency difference?
+
+\subsection{Decomposition of monetary exposure}
+%Let $\bar X_z$ denote the sample mean of variable $X$ over matched hours in zone $z$, and $\bar X_z^{(1)}$ the corresponding mean restricted to extreme-price observations ($I_{z,t}=1$). Let $n_z^{(1)}=\sum_{t\in\Oset}I_{z,t}$ denote the numberof such observations. 
+Let $\bar X_z$ denote the sample mean of variable $X$ on matched hours in zone $z$, with superscript $(1)$ restricting the mean to $I_{z,t}=1$. Exposure is zero otherwise. Using $E_{z,t}=V_{z,t}Q_{z,t}$ and the covariance identity $\E[VQ]=\E[V]\E[Q]+\Cov(V,Q)$,
+%Since monetary exposure is zero outside extreme-price hours,
 \begin{comment}
-Even under the least favourable assignment of the
-92 missing paired differences, the realised difference
-remains positive. The bounds in
-Equation~\ref{eq:missing_bounds} give
-\begin{equation}
-    \frac{705-92}{8016}
-    \leq\overline{D}_{\mathrm{full}}\leq
-    \frac{705+92}{8016},
+    \begin{equation}
+    \bar E_z= \frac{1}{n}\sum_{t\in\Oset} E_{z,t}
+    = \frac{1}{n}\sum_{\substack{t\in\Oset\\I_{z,t}=1}} E_{z,t}\\
+    = \frac{n_z^{(1)}}{n}\frac{1}{n_z^{(1)}}\sum_{\substack{t\in\Oset\\I_{z,t}=1}} E_{z,t}\\
+    = \bar I_z\bar E_z^{(1)}.
+    \label{eq:exposure_frequency}
 \end{equation}
-corresponding to $[7.65,9.94]$ pp. Missing observations
-can therefore change the magnitude, but not the sign,
-of the realised geographical difference at the fixed
-threshold.
+\begin{equation}
+    \bar E_z^{(1)}=\bar V_z^{(1)}\bar Q_z^{(1)}+c_z
+    \quad\Longrightarrow\quad
+    \bar E_z=\bar I_z
+    \left(\bar V_z^{(1)}\bar Q_z^{(1)}+c_z\right),
+    \label{eq:severity}
+\end{equation}
+\begin{equation}
+\bar E_z=\bar I_z\bar E_z^{(1)},\qquad
+\bar E_z^{(1)}=\bar V_z^{(1)}\bar Q_z^{(1)}+c_z,
+\label{eq:severity}
+\end{equation}
 \end{comment}
 
-The difference is positive in all eleven months, ranging from 0.60 pp in February to 26.71 pp in October. The difference also varied by Swedish local clock hour, from 0.90 pp at 12:00 to 25.08 pp at 20:00 (Figure~\ref{fig:profiles}). These deviations from the overall estimate of 8.90 pp suggest that $\E[D_t]$ may vary systematically with the clock hour.
+%Using $E_{z,t}=V_{z,t}Q_{z,t}$ and the covariance identity $\E[VQ]=\E[V]\E[Q]+\Cov(V,Q)$, it follows that
+\begin{equation}
+    \bar E_z=\bar I_z\bar E_z^{(1)},\qquad
+    \bar E_z^{(1)}=\bar V_z^{(1)}\bar Q_z^{(1)}+c_z
+    \quad\Longrightarrow\quad
+    \bar E_z=\bar I_z
+    \left(\bar V_z^{(1)}\bar Q_z^{(1)}+c_z\right).
+    \label{eq:severity}
+\end{equation}
 
-\begin{figure*}[t]
-    \centering
+%where $c_z$ is the empirical covariance between volume and price excess during extreme hours, with divisor $\sum_{t\in\Oset}I_{z,t}$. Applying $x_ay_a-x_by_b=(x_a-x_b)(y_a+y_b)/2+(y_a-y_b)(x_a+x_b)/2$ to frequency and conditional exposure, then to volume and price excess, gives
 
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]
-            {pictures/monthly_diff.png}
-        \caption{Monthly paired differences.}
-        \label{fig:monthly}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]
-            {pictures/intraday_frequency.png}
-        \caption{Intraday regional frequencies.}
-        \label{fig:intraday}
-    \end{subfigure}
+where $c_z$ is the empirical covariance of volume and price excess during extreme hours, with divisor $\sum_{t\in\Oset}I_{z,t}$. For any zone-specific quantity $X_z$, let $\langle X\rangle=(X_a+X_b)/2$. Applying the identity $x_ay_a-x_by_b=(x_a-x_b)(y_a+y_b)/2 +(y_a-y_b)(x_a+x_b)/2$ first to $\bar I_z\bar E_z^{(1)}$ and then to $\bar V_z^{(1)}\bar Q_z^{(1)}$ gives
 
-    \caption{Temporal profiles calculated from the paired matched hours. }
+%where $c_z$ is the empirical covariance between volume and price excess over extreme-price hours, with divisor $n_z^{(1)}$. For any zone-specific quantity $X_z$, let $\langle X\rangle=(X_a+X_b)/2$ denote its average across zones $a$ and $b$. Applying the identity $x_ay_a-x_by_b=(x_a-x_b)\langle y\rangle +(y_a-y_b)\langle x\rangle$ twice gives
+\begin{equation}
+    \bar E_a-\bar E_b =
+    \underbrace{(\bar I_a-\bar I_b)\langle\bar E^{(1)}\rangle}_{\text{frequency}}
+    + \underbrace{\langle\bar I\rangle(\bar V_a^{(1)}-\bar V_b^{(1)})\langle\bar Q^{(1)}\rangle}_{\text{volume}}
+    + \underbrace{\langle\bar I\rangle(\bar Q_a^{(1)}-\bar Q_b^{(1)})\langle\bar V^{(1)}\rangle}_{\text{price excess}}
+    + \underbrace{\langle\bar I\rangle(c_a-c_b)}_{\text{covariance}}.
+    \label{eq:decomp}
+\end{equation}
+The symmetric decomposition quantifies each component's contribution to the observed exposure difference. These contributions are descriptive, not causal.
 
-    \label{fig:profiles}
-\end{figure*}
-
-The lag-one autocorrelation of $D_t$ was 0.634,
-indicating strong association between consecutive
-hours. Positive autocorrelation was also observed
-at daily and weekly lags. After subtracting the
-estimated clock-hour means, the autocorrelation at
-lag 24 decreased from 0.368 to 0.332, and at lag 168
-from 0.170 to 0.121
-\begin{figure}[htbp]
-    \centering
-
-    \includegraphics[width=\columnwidth]
-        {pictures/autocorrelation_combined.png}
-
-    \caption{Lagged Pearson correlations of the
-    original hourly paired differences and residuals
-    after calendar mean adjustment. Correlations are
-    calculated using identical valid timestamp pairs
-    at each lag.}
-
-    \label{fig:acf}
-\end{figure}
-
-Figure~\ref{fig:acf} shows positive autocorrelation
-at short, daily and weekly lags. The lag-one
-autocorrelation of $D_t$ was 0.634. After subtracting
-the estimated clock-hour means, autocorrelation at
-lag 24 decreased from 0.368 to 0.332, and at lag 168
-from 0.170 to 0.121.
-
-
-The reduction is consistent with the contribution
-of mean variation described in Equation~\ref{eq:cov}. However, the residual autocorrelation
-remains positive at lag 672 (0.068). The remaining association
-may reflect serial dependence, monthly mean variation
-or other temporal structure not represented by the
-hour-specific mean model.
-
-
-\subsection{Bootstrap Inference}
+% Node: Plot economic contributions
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.95\textwidth]
-    {pictures/bootstrap_sensitivity.pdf}
-    \caption{Bootstrap standard errors and 95\%
-    confidence intervals for $\Delta$ by resampling
-    design and block length. The reference
-    specification is highlighted.}
-    \label{fig:bootstrap_sensitivity}
+    \includegraphics[width=.75\linewidth]{pictures/exposure_decomposition.pdf}
+    \caption{Pairwise decomposition of mean monetary exposure differences $\bar E_a-\bar E_b$ (EUR/h).}
+    \label{fig:decomp}
 \end{figure}
-Although $\widehat{\Delta}$ is fixed, the estimated
-standard errors vary with the resampling design and
-block length (Figure~\ref{fig:bootstrap_se}).
+%Node Decompose regional differences
+For SE4--SE3, the frequency contribution (EUR~1,042/h) is largely offset by volume, yielding $\bar E_{\mathrm{SE4}}-\bar E_{\mathrm{SE3}}=194$ EUR/h (Figure~\ref{fig:decomp}). Mean exposure per extreme hour $\bar E_z^{(1)}$ is substantially
+higher in SE3 (EUR~18,688) than in SE4 (EUR~7,119).
+Prioritisation based solely on extreme-price frequency
+would therefore overlook the greater monetary severity
+of extreme events in SE3.
 
-Under pooled resampling, the standard error increases
-from 0.330 pp at $L=1$ to 1.856 pp at $L=336$.
-For the day-aligned design, it increases from
-0.310 pp at $L=1$ to 0.937 pp at $L=168$, but
-decreases to 0.709 pp at $L=336$. The reference standard error at $L=168$ is approximately three
-times that obtained from independent hourly resampling
-within months. The reference specification (day-aligned, $L=168$)
-yields
+\subsection{Exposure concentration and prioritisation}
+
+To assess how volume affects prioritisation, all
+available upward records $\mathcal A$ are pooled across
+zones and ranked separately by $P_{z,t}$ and $E_{z,t}$
+in descending order. For $S\subseteq\mathcal A$,
+the captured exposure share is
 \begin{equation}
-    \mathrm{CI}_{95\%}=[7.03,10.67]\ \mathrm{pp}.
+    R(S)=
+    \frac{\sum_{(z,t)\in S}E_{z,t}}
+         {\sum_{(z,t)\in\mathcal A}E_{z,t}}.
 \end{equation}
-This is the smallest attainable $p$-value under
-the simulation procedure.
+For a fixed $|S|$, selecting the largest $E_{z,t}$
+maximises $R(S)$ by construction. The comparison
+quantifies how much exposure is overlooked when
+ranking by $P_{z,t}$ alone. For tied cutoff prices,
+$R(S)$ is averaged under equal selection probabilities.
 
-All fifteen bootstrap confidence intervals lie above
-zero. Thus, although the estimated uncertainty is
-sensitive to the resampling specification, the
-conclusion is unchanged: $H_0$ is rejected at
-$\alpha=0.05$ under the reference bootstrap approximation.
+\begin{table}[!htbp]
+\centering
+\caption{Share of total exposure captured by each ranking ($u=60$ EUR/MW).}
+\label{tab:concentration}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{rrrrr}
+\toprule
+Selected & $|S|$ & By price & By exposure &
+Additional exposure \\
+\midrule
+0.5\% & 160 & 30.40\% & 40.14\% & EUR~1.23m \\
+1.0\% & 320 & 48.65\% & 58.57\% & EUR~1.25m \\
+2.5\% & 800 & 81.83\% & 87.10\% & EUR~0.67m \\
+\bottomrule
+\end{tabular}
 
-\section{Results}
-\label{sec:results}
-
-\subsection{Geographical and Temporal Patterns}
-
-
-
-The geographical difference was positive in all eleven
-observed months, although its magnitude varied
-substantially. Monthly differences ranged from
-approximately 0.60 percentage points in February to
-26.71 percentage points in October.
-
-Under the independent-sign model, the corresponding
-one-sided exact sign-test $p$-value was
-$2^{-11}\approx0.000488$. This result is interpreted
-as exploratory evidence of directional consistency
-rather than definitive confirmatory inference.
-
-Applying Equation~\eqref{eq:missing_bounds} to the
-92 unavailable paired observations yielded
-
-\[
-    \frac{705-92}{8016}
-    \leq
-    \overline{X}_{\mathrm{full}}
-    \leq
-    \frac{705+92}{8016}.
-\]
-
-The realised complete-period difference is therefore
-bounded by 7.52 and 9.94 percentage points, conditional
-on the fixed threshold.
-
-Even the most unfavourable possible configuration
-of unavailable paired differences would not reverse
-the observed geographical disparity.
-
-
-Figure~\ref{fig:profiles} reveals substantial
-variation in the geographical difference across both
-calendar months and clock hours.
-
-The intraday disparity is particularly pronounced
-during evening hours, reaching approximately
-25.08 percentage points at 20:00.
-
-These patterns indicate that a constant conditional
-mean may inadequately represent the temporal structure
-of the paired differences, motivating further
-autocorrelation diagnostics.
-
-\subsection{Autocorrelation and Calendar Heterogeneity}
-
-
-
-The original paired series exhibited substantial
-short-term autocorrelation and recurring peaks at
-approximately daily intervals
-(Figure~\ref{fig:acf}).
-
-Adjusting for empirical clock-hour means reduced
-the lag-one correlation only marginally, from
-0.634 to 0.621. The lag-24 correlation decreased
-from 0.368 to 0.332, while the correlation at 168 hours
-decreased from 0.170 to 0.121.
-
-The persistence of positive residual autocorrelation
-indicates that a common intraday mean structure alone
-is insufficient to account for the observed temporal
-association.
-
-These findings motivate resampling consecutive
-observations rather than treating individual hours
-as exchangeable. The substantial variation across
-months additionally motivates investigating
-month-stratified resampling.
-
-\begin{figure*}[t]
-    \centering
-
-    \begin{subfigure}[b]{0.42\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]
-            {pictures/bootstrap_standard_errors.png}
-        \caption{Bootstrap standard errors.}
-        \label{fig:bootstrap_se}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.54\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]
-            {pictures/bootstrap_confidence_intervals.png}
-        \caption{Bootstrap confidence intervals.}
-        \label{fig:bootstrap_ci}
-    \end{subfigure}
-
-    \caption{Sensitivity of bootstrap inference to
-    resampling design and block length. Each specification
-    is based on 10,000 bootstrap replications.
-    All intervals concern the same observed geographical
-    difference.}
-
-    \label{fig:bootstrap_sensitivity}
-\end{figure*}
-\subsection{Statistical Inference and Sensitivity Analysis}
-
-The calendar-aligned, month-stratified bootstrap with
-168-hour blocks yielded an estimated standard error
-of 0.937 percentage points.
-
-The corresponding mean-centred $95\%$ confidence
-interval was
-
-\[
-    [7.027,\;10.674]
-\]
-
-percentage points, with a one-sided $95\%$ lower
-confidence bound of 7.326 percentage points.
-
-None of the 10,000 centred bootstrap errors exceeded
-or equalled the observed test statistic, yielding
-
-\[
-    \widehat{p}=\frac{1}{10001}
-    \approx 10^{-4}.
-\]
-
-This represents the Monte Carlo resolution limit of
-the implemented procedure rather than an exact
-analytical $p$-value.
-
-The positive geographical difference is therefore
-supported under the reference bootstrap assumptions.
-
-As shown in Figure~\ref{fig:bootstrap_sensitivity},
-estimated sampling uncertainty varied considerably
-across resampling specifications.
-
-For pooled resampling, increasing the block length
-from 1 to 336 hours increased the estimated standard
-error from 0.330 to 1.856 percentage points,
-approximately a 5.6-fold increase.
-
-This demonstrates the sensitivity of uncertainty
-estimation to the treatment of temporal structure.
-
-Month-stratified resampling produced smaller standard
-errors than pooled resampling at longer block lengths,
-consistent with differences in the treatment of
-calendar composition.
-
-Nevertheless, all investigated confidence intervals
-remained above zero, suggesting robustness of the
-positive geographical difference across the
-considered specifications.
-
-\begin{table}[htbp]
-    \centering
-    \caption{Sensitivity to the extreme-price threshold.
-    Differences and confidence intervals are expressed
-    in percentage points.}
-    \label{tab:threshold_sensitivity}
-
-    \begin{tabular}{rrrr}
-        \toprule
-        Quantile & Threshold & Difference & 95\% CI \\
-        \midrule
-        0.90 & -- & -- & -- \\
-        0.95 & -- & 8.90 & [7.03,10.67] \\
-        0.99 & -- & -- & -- \\
-        \bottomrule
-    \end{tabular}
+\smallskip
+\footnotesize
+Additional exposure is the difference in $R(S)$
+between rankings multiplied by total exposure.
 \end{table}
 
-\section{Discussion and Limitations}
-\label{sec:discussion}
+For $|S|=320$, ranking by $E_{z,t}$ captures
+EUR~1.25 million more exposure than ranking by
+$P_{z,t}$ (Table~\ref{tab:concentration}).
+The 800 records with the highest $E_{z,t}$
+(2.5\% of available records) account for 87.10\%
+of total exposure. These records can be prioritised for investigating
+the underlying reasons for high monetary exposure.
 
-The analysis demonstrates that the observed geographical
-disparity is comparatively robust, whereas its estimated
-sampling uncertainty is sensitive to methodological
-assumptions.
+\begin{comment}
+    \subsection{Concentration of monetary exposure}
 
-The difference between independent hourly resampling
-and longer-block resampling illustrates the potential
-consequences of neglecting temporal structure.
+To assess whether monetary exposure is concentrated
+in a small subset of procurement observations, records
+are ranked by price and monetary exposure, respectively.
+For a selected set $S\subseteq\mathcal A$, where
+$\mathcal A$ contains all available upward records,
+the captured exposure share is
+\begin{equation}
+    R(S)=
+    \frac{\sum_{(z,t)\in S}E_{z,t}}
+         {\sum_{(z,t)\in\mathcal A}E_{z,t}}.
+\end{equation}
 
-However, positive pooled autocorrelation should not
-be interpreted exclusively as evidence of serial
-dependence. The observed calendar heterogeneity and
-residual autocorrelation diagnostics indicate that
-multiple forms of temporal structure may contribute
-to the empirical association.
+Selecting the largest exposures maximises $R(S)$
+by construction. The comparison assesses how much exposure is missed when
+records are ranked by price alone. If several records share
+the cutoff price, the expected captured exposure is calculated
+assuming equal selection probabilities among tied records.
+\begin{center}
+\captionof{table}{Historical exposure captured at $u=60$ EUR/MW (node \#142).}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+Budget & Records & Price ranking & Exposure ranking & Additional exposure\\
+\midrule
+0.5\% &160&30.40\%&40.14\%& EUR 1.23m\\
+1.0\% &320&48.65\%&58.57\%& EUR 1.25m\\
+2.5\% &800&81.83\%&87.10\%& EUR 0.67m\\
+\bottomrule
+\end{tabular}
 
-Monthly stratification preserves calendar composition
-but does not preserve dependence across month
-boundaries. Furthermore, the decline in estimated
-standard errors at the longest stratified block
-length may reflect finite-sample limitations, since
-only approximately two 336-hour blocks fit within
-each month.
+\smallskip
+\footnotesize
+Additional exposure captured equals the difference in
+captured shares multiplied by total historical exposure.
+\end{center}
+Selecting the top 1\% of records by monetary exposure
+captures 58.57\% of total historical exposure, compared
+with 48.65\% when ranking by price alone. This difference
+of 9.92 percentage points corresponds to approximately
+EUR~1.25 million in additional captured exposure,
+without increasing the number of selected records.
 
-Consequently, smaller standard errors should not
-automatically be interpreted as evidence of a more
-appropriate resampling design.
+These findings identify procurement observations
+that may warrant further investigation into reserve
+requirements, supply availability and market conditions.
+The identified exposure does not represent avoidable
+expenditure or potential savings.
+\end{comment}
+\section{Robustness and limitations}
+\textbf{Missing observations.}
+To assess the effect of missing records, consider the
+realized contrast over the complete calendar,
+$\frac{1}{N}\sum_{t\in\Tset}D_t$. For SE4--SE1 frequency, $\sum_{t\in\Oset}D_t=705$.
+During SE1's 92 missing hours, SE4 records eight
+exceedances. Since each of the 92 missing SE1 indicators satisfies
+$I_{\mathrm{SE1},t}\in\{0,1\}$, holding $u$ fixed gives
+\begin{equation}
+    \frac{705+8-92}{8016}
+    \leq\frac{1}{N}\sum_{t\in\Tset}D_t
+    \leq\frac{705+8}{8016}.
+    \label{eq:bounds}
+\end{equation}
+SE4 retains a higher exceedance frequency than SE1
+regardless of the missing indicators (7.75--8.89 pp).
+For SE3--SE1, the bounds $[-0.34,0.81]$ pp allow
+either sign. Since $E_{z,t}$ has no assumed upper
+bound, the direction of the full-calendar exposure
+differences for these pairs remains unknown.
 
-The extreme-price threshold was estimated empirically
-and subsequently held fixed during bootstrap resampling.
-Consequently, uncertainty associated with threshold
-estimation is not fully propagated into the reported
-confidence intervals.
+\textbf{Sensitivity analysis.}
+Under model~\eqref{eq:ols}, the Holm-adjusted p-value for SE4--SE3 exposure increases from below 0.001 at
+$L=0$ to 0.160 at $L=336$. Only $L=0$ rejects $H_0$.
+For SE2--SE1 frequency, $H_0$ is rejected at $L=672$
+but not at $L=336$. At $L=336$, all twelve testing
+decisions remain unchanged under an intercept-only
+model or joint Holm correction.
+Across pooled quantiles 0.90, 0.95 and 0.99
+($u=30,60,113.72$ EUR/MW), mean exposure ranks
+SE4, SE3, SE1 and SE2 in descending order.
+This comparison is descriptive and uses available records.
 
-Moreover, calendar alignment is defined in UTC and
-does not necessarily preserve Swedish local clock-hour
-alignment across daylight-saving transitions.
+\textbf{Limitations.}
+Model~\eqref{eq:ols} accounts for additive month and
+clock-hour effects but may not capture all variation
+in $\E[D_t]$. HAC inference is asymptotic and excludes
+uncertainty in the estimated threshold $u$.
+The analysis is exploratory, with autocorrelation
+diagnostics limited to frequency contrasts involving
+SE4. The eleven-month dataset lacks information on
+bidding behaviour, congestion and reserve requirements,
+limiting causal interpretation and generalisation
+beyond the study period. Ranking by $E_{z,t}$ uses
+historical observations and does not assess predictive
+performance. Monetary exposure measures
+payments above $u$, not potential savings.
 
-The analysis covers a single study period and therefore
-cannot establish that observed monthly differences
-represent recurring annual seasonality. Generalisation
-to future market conditions requires additional
-assumptions.
+\printbibliography[title={References}]
 
-Finally, the observational dataset identifies
-geographical differences in extreme capacity-price
-frequencies but does not establish their causal
-mechanisms or imply corresponding differences in
-physical electricity shortages.
-
-The realised difference within the observed delivery
-hours is a descriptive property of the dataset and
-does not itself require probabilistic inference.
-
-The bootstrap instead addresses uncertainty under
-a stochastic representation of the underlying market
-process. Its interpretation therefore depends on
-assumptions concerning temporal stability, dependence
-and the representativeness of available observations.
-\section{Conclusion}
-\label{sec:conclusion}
-
-Extreme upward mFRR capacity prices occurred more
-frequently in SE4 than in SE1 during the investigated
-period, with an observed difference of 8.90 percentage
-points.
-
-Although estimated uncertainty varied substantially
-with the treatment of temporal dependence and calendar
-heterogeneity, the positive geographical difference
-was robust across the investigated bootstrap
-specifications.
-
-The findings highlight the importance of critically
-evaluating statistical assumptions when analysing
-temporally structured electricity market data.
-
-\bibliographystyle{unsrtnat}
-\bibliography{references}
-
-\end{document}
+\end{document} 

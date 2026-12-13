@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.knime.org/2008/09/XMLConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.knime.org/2008/09/XMLConfig http://www.knime.org/XMLConfig_2008_09.xsd" key="settings.xml">
+    <entry key="node_file" type="xstring" value="settings.xml"/>
+    <config key="flow_stack"/>
+    <config key="internal_node_subsettings">
+        <entry key="memory_policy" type="xstring" value="CacheSmallInMemory"/>
+    </config>
+    <config key="model">
+        <entry key="python3_command" type="xstring" value=""/>
+        <entry key="script" type="xstring" value="import knime.scripting.io as knio%%00010import matplotlib.pyplot as plt%%00010import numpy as np%%00010from pathlib import Path%%00010from matplotlib.ticker import StrMethodFormatter, MaxNLocator%%00010%%00010df = knio.input_tables[0].to_pandas()%%00010%%00010plt.style.use('tableau-colorblind10')%%00010%%00010plt.rcParams.update({%%00010    'font.size': 9,%%00010    'axes.labelsize': 10,%%00010    'xtick.labelsize': 9,%%00010    'ytick.labelsize': 10,%%00010    'legend.fontsize': 9,%%00010    'hatch.linewidth': 0.6%%00010})%%00010%%00010fig, ax = plt.subplots(figsize=(7, 3.2), layout='constrained')%%00010%%00010y = np.arange(len(df))%%00010positive = np.zeros(len(df))%%00010negative = np.zeros(len(df))%%00010%%00010components = [%%00010    ('frequency_contribution', 'Extreme-price\nfrequency', '//'),%%00010    ('volume_contribution', 'Contracted volume', '||'),%%00010    ('excess_contribution', 'Price excess', '..'),%%00010    ('covariance_contribution', 'Volume–excess\ncovariance', 'xx')%%00010]%%00010%%00010# plot positive and negative contributions%%00010for key, label, hatch in components:%%00010    values = df[key].to_numpy()%%00010    left = np.where(values &gt;= 0, positive, negative)%%00010%%00010    ax.barh(%%00010        y,%%00010        values,%%00010        left=left,%%00010        label=label,%%00010        hatch=hatch,%%00010        edgecolor='black',%%00010        linewidth=0.6,%%00010        height=0.65,%%00010        zorder=3%%00010    )%%00010%%00010    positive += np.maximum(values, 0)%%00010    negative += np.minimum(values, 0)%%00010%%00010# net observed exposure difference%%00010ax.scatter(%%00010    df['difference'],%%00010    y,%%00010    color='black',%%00010    edgecolor='white',%%00010    linewidth=1,%%00010    marker='D',%%00010    s=50,%%00010    label='Net exposure\ndifference',%%00010    zorder=5%%00010)%%00010%%00010# Axis labels and ticks%%00010ax.set_yticks(y, df['comparison'])%%00010ax.invert_yaxis()%%00010%%00010#ax.set_xlabel('Contribution to mean exposure difference (EUR/h)')%%00010%%00010ax.xaxis.set_major_formatter(StrMethodFormatter('{x:,.0f}'))%%00010ax.xaxis.set_major_locator(MaxNLocator(nbins=5))%%00010%%00010ax.tick_params(axis='y', length=0, pad=5)%%00010ax.tick_params(axis='x', length=3)%%00010%%00010ax.margins(y=0.04)%%00010%%00010# Zero reference line for ink to ratio aspect%%00010ax.axvline(0, color='black', linewidth=0.9, zorder=4)%%00010%%00010# Subtle gridlines%%00010ax.set_axisbelow(True)%%00010ax.grid(axis='x', linestyle='--', linewidth=0.5, alpha=0.25)%%00010ax.grid(axis='y', visible=False)%%00010%%00010# Remove unnecessary borders%%00010ax.spines[['top', 'right', 'left']].set_visible(False)%%00010ax.spines['bottom'].set_linewidth(0.6)%%00010%%00010#  legend on the right%%00010ax.legend(%%00010    loc='center left',%%00010    bbox_to_anchor=(1.02, 0.5),%%00010    ncol=1,%%00010    frameon=False,%%00010    fontsize=9,%%00010    handlelength=1.8,%%00010    handleheight=1.2,%%00010    labelspacing=0.6,%%00010    handletextpad=0.6,%%00010    borderaxespad=0%%00010)%%00010%%00010# Save figures%%00010workflow_dir = Path(knio.get_workflow_data_area_dir()).parent%%00010output_dir = workflow_dir.parent.parent / 'report' / 'pictures'%%00010%%00010output_dir.mkdir(parents=True, exist_ok=True)%%00010%%00010fig.savefig(%%00010    output_dir / 'exposure_decomposition.pdf',%%00010    bbox_inches='tight',%%00010    facecolor='white'%%00010)%%00010%%00010fig.savefig(%%00010    output_dir / 'exposure_decomposition.png',%%00010    dpi=300,%%00010    bbox_inches='tight',%%00010    facecolor='white'%%00010)%%00010%%00010print(output_dir.resolve())%%00010%%00010knio.output_view = knio.view_matplotlib(fig)"/>
+    </config>
+    <config key="variables">
+        <entry key="version" type="xstring" value="V_2019_09_13"/>
+        <config key="tree">
+            <config key="python3_command">
+                <entry key="used_variable" type="xstring" value=""/>
+                <entry key="used_variable_flawed" type="xboolean" value="false"/>
+                <entry key="exposed_variable" type="xstring" isnull="true" value=""/>
+            </config>
+        </config>
+    </config>
+    <config key="nodeAnnotation">
+        <entry key="text" type="xstring" value="Plot economic contributions"/>
+        <entry key="contentType" type="xstring" value="text/plain"/>
+        <entry key="bgcolor" type="xint" value="16777215"/>
+        <entry key="x-coordinate" type="xint" value="4186"/>
+        <entry key="y-coordinate" type="xint" value="1482"/>
+        <entry key="width" type="xint" value="180"/>
+        <entry key="height" type="xint" value="17"/>
+        <entry key="alignment" type="xstring" value="CENTER"/>
+        <entry key="borderSize" type="xint" value="0"/>
+        <entry key="borderColor" type="xint" value="16777215"/>
+        <entry key="defFontSize" type="xint" value="11"/>
+        <entry key="annotation-version" type="xint" value="20230412"/>
+        <config key="styles"/>
+    </config>
+    <entry key="customDescription" type="xstring" value="Plot additive contributions and net regional mean difference in EUR per matched hour."/>
+    <entry key="state" type="xstring" value="EXECUTED"/>
+    <entry key="factory" type="xstring" value="org.knime.python3.scripting.nodes2.view.PythonViewNodeFactory"/>
+    <entry key="node-name" type="xstring" value="Python View"/>
+    <entry key="node-bundle-name" type="xstring" value="KNIME Python 3 - Scripting Nodes"/>
+    <entry key="node-bundle-symbolic-name" type="xstring" value="org.knime.python3.scripting.nodes"/>
+    <entry key="node-bundle-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-bundle-version" type="xstring" value="5.12.1.v202611091058"/>
+    <entry key="node-feature-name" type="xstring" value="KNIME Python Integration"/>
+    <entry key="node-feature-symbolic-name" type="xstring" value="org.knime.features.python3.scripting.feature.group"/>
+    <entry key="node-feature-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-feature-version" type="xstring" value="5.12.1.v202611091058"/>
+    <config key="factory_settings"/>
+    <config key="node_creation_config">
+        <config key="Python environment"/>
+        <config key="Input object (pickled)"/>
+        <config key="Input table">
+            <config key="port_0">
+                <entry key="object_class" type="xstring" value="org.knime.core.node.BufferedDataTable"/>
+            </config>
+        </config>
+        <config key="Output image"/>
+    </config>
+    <entry key="name" type="xstring" value="Python View"/>
+    <entry key="hasContent" type="xboolean" value="true"/>
+    <entry key="isInactive" type="xboolean" value="false"/>
+    <config key="ports"/>
+    <config key="filestores">
+        <entry key="file_store_location" type="xstring" isnull="true" value=""/>
+        <entry key="file_store_id" type="xstring" value="e8aac342-7efa-4a1b-9b39-8ec664aa0542"/>
+    </config>
+</config>

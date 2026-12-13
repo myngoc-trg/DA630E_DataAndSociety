@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.knime.org/2008/09/XMLConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.knime.org/2008/09/XMLConfig http://www.knime.org/XMLConfig_2008_09.xsd" key="settings.xml">
+    <entry key="node_file" type="xstring" value="settings.xml"/>
+    <config key="flow_stack"/>
+    <config key="internal_node_subsettings">
+        <entry key="memory_policy" type="xstring" value="CacheSmallInMemory"/>
+    </config>
+    <config key="model">
+        <entry key="python3_command" type="xstring" value=""/>
+        <entry key="script" type="xstring" value="import knime.scripting.io as knio%%00010import matplotlib.pyplot as plt%%00010%%00010df = knio.input_tables[0].to_pandas().query(&quot;model == 'calendar_adjusted'&quot;)%%00010fig,axes=plt.subplots(2,2,figsize=(11,7),layout='constrained')%%00010for i,(response,scale,unit) in enumerate([('frequency',100,'pp'),('exposure',1,'EUR/h')]):%%00010    for pair,g in df[df.response.eq(response)].groupby('comparison'):%%00010        g=g.sort_values('lag_hours')%%00010        axes[i,0].plot(g.lag_hours,g.standard_error*scale,marker='o',label=pair)%%00010        axes[i,1].plot(g.lag_hours,g.p_holm,marker='o',label=pair)%%00010    axes[i,0].set_ylabel(f'HAC SE ({unit})'); axes[i,1].set_ylabel('Holm-adjusted p-value')%%00010    axes[i,1].axhline(.05,color='grey',linestyle='--'); axes[i,1].set_ylim(-.03,1.03)%%00010    for ax in axes[i]:%%00010        ax.axvline(336,color='grey',linestyle=':'); ax.set_xlabel('Maximum lag (hours)'); ax.grid(alpha=.2)%%00010axes[0,0].legend(fontsize=8,ncol=2)%%00010fig.suptitle('Bandwidth sensitivity | calendar-adjusted residuals')%%00010knio.output_view=knio.view_matplotlib(fig)%%00010"/>
+    </config>
+    <config key="variables">
+        <entry key="version" type="xstring" value="V_2019_09_13"/>
+        <config key="tree">
+            <config key="python3_command">
+                <entry key="used_variable" type="xstring" value=""/>
+                <entry key="used_variable_flawed" type="xboolean" value="false"/>
+                <entry key="exposed_variable" type="xstring" isnull="true" value=""/>
+            </config>
+        </config>
+    </config>
+    <config key="nodeAnnotation">
+        <entry key="text" type="xstring" value="Compare HAC bandwidths"/>
+        <entry key="contentType" type="xstring" value="text/plain"/>
+        <entry key="bgcolor" type="xint" value="16777215"/>
+        <entry key="x-coordinate" type="xint" value="4480"/>
+        <entry key="y-coordinate" type="xint" value="1792"/>
+        <entry key="width" type="xint" value="173"/>
+        <entry key="height" type="xint" value="17"/>
+        <entry key="alignment" type="xstring" value="CENTER"/>
+        <entry key="borderSize" type="xint" value="0"/>
+        <entry key="borderColor" type="xint" value="16777215"/>
+        <entry key="defFontSize" type="xint" value="11"/>
+        <entry key="annotation-version" type="xint" value="20230412"/>
+        <config key="styles"/>
+    </config>
+    <entry key="customDescription" type="xstring" value="Standard errors and Holm p-values across maximum lags; 336h is primary, not chosen for significance."/>
+    <entry key="state" type="xstring" value="EXECUTED"/>
+    <entry key="factory" type="xstring" value="org.knime.python3.scripting.nodes2.view.PythonViewNodeFactory"/>
+    <entry key="node-name" type="xstring" value="Python View"/>
+    <entry key="node-bundle-name" type="xstring" value="KNIME Python 3 - Scripting Nodes"/>
+    <entry key="node-bundle-symbolic-name" type="xstring" value="org.knime.python3.scripting.nodes"/>
+    <entry key="node-bundle-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-bundle-version" type="xstring" value="5.12.1.v202611091058"/>
+    <entry key="node-feature-name" type="xstring" value="KNIME Python Integration"/>
+    <entry key="node-feature-symbolic-name" type="xstring" value="org.knime.features.python3.scripting.feature.group"/>
+    <entry key="node-feature-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-feature-version" type="xstring" value="5.12.1.v202611091058"/>
+    <config key="factory_settings"/>
+    <config key="node_creation_config">
+        <config key="Python environment"/>
+        <config key="Input object (pickled)"/>
+        <config key="Input table">
+            <config key="port_0">
+                <entry key="object_class" type="xstring" value="org.knime.core.node.BufferedDataTable"/>
+            </config>
+        </config>
+        <config key="Output image"/>
+    </config>
+    <entry key="name" type="xstring" value="Python View"/>
+    <entry key="hasContent" type="xboolean" value="true"/>
+    <entry key="isInactive" type="xboolean" value="false"/>
+    <config key="ports"/>
+    <config key="filestores">
+        <entry key="file_store_location" type="xstring" isnull="true" value=""/>
+        <entry key="file_store_id" type="xstring" value="c83ed4c9-554b-4193-8272-03c3ca3ec3a7"/>
+    </config>
+</config>

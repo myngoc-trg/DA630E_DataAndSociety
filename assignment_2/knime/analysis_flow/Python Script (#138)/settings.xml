@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.knime.org/2008/09/XMLConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.knime.org/2008/09/XMLConfig http://www.knime.org/XMLConfig_2008_09.xsd" key="settings.xml">
+    <entry key="node_file" type="xstring" value="settings.xml"/>
+    <config key="flow_stack"/>
+    <config key="internal_node_subsettings">
+        <entry key="memory_policy" type="xstring" value="CacheSmallInMemory"/>
+    </config>
+    <config key="model">
+        <entry key="python3_command" type="xstring" value=""/>
+        <entry key="script" type="xstring" value="import knime.scripting.io as knio%%00010import numpy as np%%00010import pandas as pd%%00010from itertools import combinations%%00010from math import erfc, sqrt%%00010%%00010df = knio.input_tables[0].to_pandas().sort_values('start_time_utc').reset_index(drop=True)%%00010calendar = pd.date_range('2026-01-01','2026-12-01',freq='h',inclusive='left',tz='UTC')%%00010%%00010# data quality tests%%00010if not pd.DatetimeIndex(pd.to_datetime(df.start_time_utc, utc=True)).equals(calendar):%%00010    raise ValueError('Expected the complete hourly UTC grid.')%%00010mask = df.matched_all.eq(1).to_numpy()%%00010n = int(mask.sum())%%00010if n &lt; 2:%%00010    raise ValueError('Not enough matched observations.')%%00010%%00010%%00010# introduce monthly and hourly effects to account for system variation (might be larger during eveing than during night).%%00010# or between months%%00010%%00010# Primary model: month and Swedish clock hour effects. Still use hourly data.%%00010# With an intercept, the fitted average over matched hours equals the observed mean.%%00010%%00010# one-hot encoding the monthly and hourly categories. Drop 1st category because regresson already includes an intercept Beta_0%%00010month = pd.get_dummies(df.loc[mask,'year_month'], drop_first=True, dtype=float)%%00010hour = pd.get_dummies(df.loc[mask,'hour_sweden'], drop_first=True, dtype=float)%%00010%%00010# regression matrix X as Y = XB%%00010X = np.column_stack([np.ones(n),month.to_numpy(),hour.to_numpy()])%%00010%%00010# check rank of matrix to check the columns of X are linearly independent. Otherwise, regression coeffs will not be uniquely identifiable%%00010if np.linalg.matrix_rank(X) != X.shape[1]:%%00010    raise ValueError('Calendar design is rank deficient.')%%00010%%00010# lags lengths%%00010lag_grid = [0,24,48,168,336,672]%%00010rows = []%%00010for response,prefix in [('frequency','I'),('exposure','E')]:%%00010    for b,a in combinations(['SE1','SE2','SE3','SE4'],2):%%00010        d = (df[f'{prefix}_{a}']-df[f'{prefix}_{b}']).to_numpy(dtype=float)[mask]%%00010        if not np.isfinite(d).all():%%00010            raise ValueError('Invalid difference on matched hours.')%%00010        estimate = d.mean()%%00010%%00010        # fit regression models: 2%%00010        for model in ['calendar_adjusted','intercept_only']:%%00010            design = X if model == 'calendar_adjusted' else np.ones((n,1))%%00010            # exact estimation using OLS%%00010            beta = np.linalg.lstsq(design,d,rcond=None)[0]%%00010            fitted = design @ beta # Y= XB%%00010            if not np.isclose(fitted.mean(),estimate,atol=1e-9):%%00010                raise ValueError('Calendar adjustment changed the target mean.')%%00010            %%00010            # calculate residual scores: e_t = Y_t - Y_t hat%%00010            score = np.zeros(len(df)) # insert zeros for missing hours to preserve their original positions%%00010            score[mask] = d-fitted%%00010%%00010            # calculate the lagged cross-products%%00010            cross = np.array([np.dot(score,score)] + [np.dot(score[h:],score[:-h]) for h in range(1,max(lag_grid)+1)])%%00010            %%00010            # our estimator is the mean of all matched differences:%%00010            # delta_hat = 1/n * sum(D_t)%%00010%%00010%%00010            # month and hour effects allow the expected difference to vary over time.%%00010            # however, since we use OLS with an intercept, sum(residuals) = 0.%%00010            # therefore, mean(fitted) = mean(observed).%%00010%%00010            # the regression does not change our observed estimate.%%00010            # we use the residuals to estimate its uncertainty with HAC.%%00010%%00010            # since each obs has weight 1/n, the variance of the mean%%00010            # is the variance of the sum divided by n^2.%%00010%%00010            # each observed hour has equal weight 1/n.%%00010            # therefore, when estimating the variance of the mean,%%00010            # we divide the sum of variance and covariance terms by n^2.%%00010            # Bartlett HAC: sum of squared scores plus weighted lagged score products, divided by n^2.%%00010            for L in lag_grid:%%00010                h = np.arange(1,L+1)%%00010                variance = (cross[0]+2*np.dot(1-h/(L+1),cross[1:L+1]))/n**2%%00010                if variance &lt;= 0 or not np.isfinite(variance):%%00010                    raise ValueError(f'Nonpositive variance: {response}, {a}-{b}, L={L}.')%%00010                se = sqrt(variance)%%00010                z = estimate/se%%00010                p = erfc(abs(z)/sqrt(2))%%00010                rows.append(dict(response=response, comparison=f'{a} - {b}', model=model, lag_hours=L, primary=bool(model=='calendar_adjusted' and L==336), n=n, N_calendar=len(df), estimate=estimate, standard_error=se, z=z, p_raw=p,%%00010                    ci_low=estimate-1.959963984540054*se, ci_high=estimate+1.959963984540054*se, residual_df=n-design.shape[1]))%%00010knio.output_tables[0] = knio.Table.from_pandas(pd.DataFrame(rows))%%00010"/>
+    </config>
+    <config key="variables">
+        <entry key="version" type="xstring" value="V_2019_09_13"/>
+        <config key="tree">
+            <config key="python3_command">
+                <entry key="used_variable" type="xstring" value=""/>
+                <entry key="used_variable_flawed" type="xboolean" value="false"/>
+                <entry key="exposed_variable" type="xstring" isnull="true" value=""/>
+            </config>
+        </config>
+    </config>
+    <config key="nodeAnnotation">
+        <entry key="text" type="xstring" value="Estimate paired HAC tests"/>
+        <entry key="contentType" type="xstring" value="text/plain"/>
+        <entry key="bgcolor" type="xint" value="16777215"/>
+        <entry key="x-coordinate" type="xint" value="3900"/>
+        <entry key="y-coordinate" type="xint" value="1692"/>
+        <entry key="width" type="xint" value="172"/>
+        <entry key="height" type="xint" value="17"/>
+        <entry key="alignment" type="xstring" value="CENTER"/>
+        <entry key="borderSize" type="xint" value="0"/>
+        <entry key="borderColor" type="xint" value="16777215"/>
+        <entry key="defFontSize" type="xint" value="11"/>
+        <entry key="annotation-version" type="xint" value="20230412"/>
+        <config key="styles"/>
+    </config>
+    <entry key="customDescription" type="xstring" value="Hourly contrasts; month and clock-hour OLS residuals; gap-aware Bartlett HAC with 336h primary bandwidth and sensitivity grid."/>
+    <entry key="state" type="xstring" value="EXECUTED"/>
+    <entry key="factory" type="xstring" value="org.knime.python3.scripting.nodes2.script.PythonScriptNodeFactory"/>
+    <entry key="node-name" type="xstring" value="Python Script"/>
+    <entry key="node-bundle-name" type="xstring" value="KNIME Python 3 - Scripting Nodes"/>
+    <entry key="node-bundle-symbolic-name" type="xstring" value="org.knime.python3.scripting.nodes"/>
+    <entry key="node-bundle-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-bundle-version" type="xstring" value="5.12.1.v202611091058"/>
+    <entry key="node-feature-name" type="xstring" value="KNIME Python Integration"/>
+    <entry key="node-feature-symbolic-name" type="xstring" value="org.knime.features.python3.scripting.feature.group"/>
+    <entry key="node-feature-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-feature-version" type="xstring" value="5.12.1.v202611091058"/>
+    <config key="factory_settings"/>
+    <config key="node_creation_config">
+        <config key="Python environment"/>
+        <config key="Input object (pickled)"/>
+        <config key="Input table">
+            <config key="port_0">
+                <entry key="object_class" type="xstring" value="org.knime.core.node.BufferedDataTable"/>
+            </config>
+        </config>
+        <config key="Output table">
+            <config key="port_0">
+                <entry key="object_class" type="xstring" value="org.knime.core.node.BufferedDataTable"/>
+            </config>
+        </config>
+        <config key="Output image"/>
+        <config key="Output object (pickled)"/>
+    </config>
+    <entry key="name" type="xstring" value="Python Script"/>
+    <entry key="hasContent" type="xboolean" value="true"/>
+    <entry key="isInactive" type="xboolean" value="false"/>
+    <config key="ports">
+        <config key="port_1">
+            <entry key="index" type="xint" value="1"/>
+            <entry key="port_spec_class" type="xstring" value="org.knime.core.data.DataTableSpec"/>
+            <entry key="port_object_class" type="xstring" value="org.knime.core.node.BufferedDataTable"/>
+            <entry key="port_object_summary" type="xstring" value="Rows: 144, Cols: 14"/>
+            <entry key="port_dir_location" type="xstring" value="port_1"/>
+        </config>
+    </config>
+    <config key="filestores">
+        <entry key="file_store_location" type="xstring" isnull="true" value=""/>
+        <entry key="file_store_id" type="xstring" value="77e69675-bcec-4469-a4f5-919fb3feb002"/>
+    </config>
+</config>

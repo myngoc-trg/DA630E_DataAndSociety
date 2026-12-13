@@ -36,7 +36,7 @@
         <entry key="x-coordinate" type="xint" value="934"/>
         <entry key="y-coordinate" type="xint" value="1579"/>
         <entry key="width" type="xint" value="133"/>
-        <entry key="height" type="xint" value="18"/>
+        <entry key="height" type="xint" value="17"/>
         <entry key="alignment" type="xstring" value="CENTER"/>
         <entry key="borderSize" type="xint" value="0"/>
         <entry key="borderColor" type="xint" value="16777215"/>
@@ -71,6 +71,6 @@
     </config>
     <config key="filestores">
         <entry key="file_store_location" type="xstring" isnull="true" value=""/>
-        <entry key="file_store_id" type="xstring" value="7d2becaf-55ff-4769-8783-b13cb1b604f8"/>
+        <entry key="file_store_id" type="xstring" value="1e357ed0-3c82-4015-afde-8ba4ae11e2d2"/>
     </config>
 </config>

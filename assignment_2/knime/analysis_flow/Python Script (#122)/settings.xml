@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.knime.org/2008/09/XMLConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.knime.org/2008/09/XMLConfig http://www.knime.org/XMLConfig_2008_09.xsd" key="settings.xml">
+    <entry key="node_file" type="xstring" value="settings.xml"/>
+    <config key="flow_stack"/>
+    <config key="internal_node_subsettings">
+        <entry key="memory_policy" type="xstring" value="CacheSmallInMemory"/>
+    </config>
+    <config key="model">
+        <entry key="python3_command" type="xstring" value=""/>
+        <entry key="script" type="xstring" value="import knime.scripting.io as knio%%00010import pandas as pd%%00010import sqlite3%%00010%%00010df=knio.input_tables[0].to_pandas()%%00010# Conditional covariance uses divisor n_extreme, so the decomposition is exact.%%00010query='''%%00010WITH totals AS (%%00010SELECT bidding_zone%%00010,COUNT(*) AS 'n_hours'%%00010,SUM(is_extreme95) AS 'n_extreme'%%00010,SUM(capacity_payment) AS 'total_payment'%%00010,SUM(extreme_payment) AS 'extreme_payment'%%00010,SUM(monetary_exposure) AS 'total_exposure'%%00010,AVG(monetary_exposure) AS 'mean_exposure'%%00010,AVG(CASE WHEN is_extreme95 = 1 THEN monetary_exposure END) AS 'severity'%%00010,AVG(CASE WHEN is_extreme95 = 1 THEN volume END) AS 'extreme_mean_volume'%%00010,AVG(CASE WHEN is_extreme95 = 1 THEN price_excess END) AS 'extreme_mean_excess'%%00010FROM Upward%%00010GROUP BY bidding_zone%%00010%%00010UNION ALL%%00010%%00010SELECT 'Sweden (available zone-hours)'%%00010,COUNT(*)%%00010,SUM(is_extreme95)%%00010,SUM(capacity_payment)%%00010,SUM(extreme_payment)%%00010,SUM(monetary_exposure)%%00010,AVG(monetary_exposure)%%00010,AVG(CASE WHEN is_extreme95 = 1 THEN monetary_exposure END)%%00010,AVG(CASE WHEN is_extreme95 = 1 THEN volume END)%%00010,AVG(CASE WHEN is_extreme95 = 1 THEN price_excess END)%%00010FROM Upward%%00010)%%00010SELECT *%%00010,1.0 * n_extreme / n_hours AS 'frequency'%%00010,1.0 * extreme_payment / NULLIF(total_payment, 0) AS 'payment_share'%%00010,1.0 * total_exposure / NULLIF(total_payment, 0) AS 'above_threshold_share'%%00010,severity - extreme_mean_volume * extreme_mean_excess AS 'conditional_covariance'%%00010,1.0 * n_extreme / n_hours * severity AS 'reconstructed_mean'%%00010FROM totals%%00010ORDER BY bidding_zone%%00010'''%%00010with sqlite3.connect(':memory:') as db:%%00010    df[['bidding_zone','is_extreme95','capacity_payment','extreme_payment','monetary_exposure','volume','price_excess']].to_sql('upward',db,index=False)%%00010    out=pd.read_sql_query(query,db)%%00010knio.output_tables[0]=knio.Table.from_pandas(out)%%00010"/>
+    </config>
+    <config key="variables">
+        <entry key="version" type="xstring" value="V_2019_09_13"/>
+        <config key="tree">
+            <config key="python3_command">
+                <entry key="used_variable" type="xstring" value=""/>
+                <entry key="used_variable_flawed" type="xboolean" value="false"/>
+                <entry key="exposed_variable" type="xstring" isnull="true" value=""/>
+            </config>
+        </config>
+    </config>
+    <config key="nodeAnnotation">
+        <entry key="text" type="xstring" value="SQL: Decompose economic exposure"/>
+        <entry key="contentType" type="xstring" value="text/plain"/>
+        <entry key="bgcolor" type="xint" value="16777215"/>
+        <entry key="x-coordinate" type="xint" value="3751"/>
+        <entry key="y-coordinate" type="xint" value="812"/>
+        <entry key="width" type="xint" value="250"/>
+        <entry key="height" type="xint" value="17"/>
+        <entry key="alignment" type="xstring" value="CENTER"/>
+        <entry key="borderSize" type="xint" value="0"/>
+        <entry key="borderColor" type="xint" value="16777215"/>
+        <entry key="defFontSize" type="xint" value="11"/>
+        <entry key="annotation-version" type="xint" value="20230412"/>
+        <config key="styles"/>
+    </config>
+    <entry key="customDescription" type="xstring" value="Available observations: frequency, severity, conditional price-volume covariance and payment ratios."/>
+    <entry key="state" type="xstring" value="EXECUTED"/>
+    <entry key="factory" type="xstring" value="org.knime.python3.scripting.nodes2.script.PythonScriptNodeFactory"/>
+    <entry key="node-name" type="xstring" value="Python Script"/>
+    <entry key="node-bundle-name" type="xstring" value="KNIME Python 3 - Scripting Nodes"/>
+    <entry key="node-bundle-symbolic-name" type="xstring" value="org.knime.python3.scripting.nodes"/>
+    <entry key="node-bundle-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-bundle-version" type="xstring" value="5.12.1.v202611091058"/>
+    <entry key="node-feature-name" type="xstring" value="KNIME Python Integration"/>
+    <entry key="node-feature-symbolic-name" type="xstring" value="org.knime.features.python3.scripting.feature.group"/>
+    <entry key="node-feature-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-feature-version" type="xstring" value="5.12.1.v202611091058"/>
+    <config key="factory_settings"/>
+    <config key="node_creation_config">
+        <config key="Python environment"/>
+        <config key="Input object (pickled)"/>
+        <config key="Input table">
+            <config key="port_0">
+                <entry key="object_class" type="xstring" value="org.knime.core.node.BufferedDataTable"/>
+            </config>
+        </config>
+        <config key="Output table">
+            <config key="port_0">
+                <entry key="object_class" type="xstring" value="org.knime.core.node.BufferedDataTable"/>
+            </config>
+        </config>
+        <config key="Output image"/>
+        <config key="Output object (pickled)"/>
+    </config>
+    <entry key="name" type="xstring" value="Python Script"/>
+    <entry key="hasContent" type="xboolean" value="true"/>
+    <entry key="isInactive" type="xboolean" value="false"/>
+    <config key="ports">
+        <config key="port_1">
+            <entry key="index" type="xint" value="1"/>
+            <entry key="port_spec_class" type="xstring" value="org.knime.core.data.DataTableSpec"/>
+            <entry key="port_object_class" type="xstring" value="org.knime.core.node.BufferedDataTable"/>
+            <entry key="port_object_summary" type="xstring" value="Rows: 5, Cols: 15"/>
+            <entry key="port_dir_location" type="xstring" value="port_1"/>
+        </config>
+    </config>
+    <config key="filestores">
+        <entry key="file_store_location" type="xstring" isnull="true" value=""/>
+        <entry key="file_store_id" type="xstring" value="149a24ee-8a54-4391-a139-45d61b4968a5"/>
+    </config>
+</config>

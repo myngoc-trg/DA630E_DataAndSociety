@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='utf-8'?>
+<config xmlns="http://www.knime.org/2008/09/XMLConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.knime.org/2008/09/XMLConfig http://www.knime.org/XMLConfig_2008_09.xsd" key="settings.xml">
+  <entry key="node_file" type="xstring" value="settings.xml" />
+  <config key="flow_stack" />
+  <config key="internal_node_subsettings">
+    <entry key="memory_policy" type="xstring" value="CacheSmallInMemory" />
+  </config>
+  <config key="model">
+    <config key="external_to_knime_mapping_Internals">
+      <entry key="SettingsModelID" type="xstring" value="SMID_dataTypeMapping" />
+      <entry key="EnabledStatus" type="xboolean" value="true" />
+    </config>
+    <config key="external_to_knime_mapping" />
+    <entry key="sql_statement" type="xstring" value="WITH RECURSIVE%%00010market AS (%%00010 SELECT start_time_utc AS utc, CAST(substr(start_time_sweden,12,2) AS INTEGER) AS local_hour,%%00010 bidding_zone AS zone, price FROM mfrr_capacity%%00010 WHERE reserve_direction='up' AND reserve_product='mFRRCapacityMarket'%%00010 AND price_unit='EUR-MW' AND price IS NOT NULL AND bidding_zone IN ('SE1','SE2','SE3','SE4')%%00010 AND start_time_utc&gt;='2026-01-01' AND start_time_utc&lt;'2026-12-01'%%00010 AND unixepoch(start_time_utc) % 3600=0%%00010),%%00010ranked AS (SELECT price, row_number() OVER (ORDER BY price) AS pos, count(*) OVER () AS n FROM market),%%00010cuts AS (SELECT max(CASE WHEN pos=(90*n+99)/100 THEN price END) AS p90, max(CASE WHEN pos=(95*n+99)/100 THEN price END) AS p95, max(CASE WHEN pos=(99*n+99)/100 THEN price END) AS p99 FROM ranked),%%00010clock(t) AS (SELECT unixepoch('2026-01-01') UNION ALL SELECT t+3600 FROM clock%%00010 WHERE t+3600 &lt; unixepoch('2026-12-01')),%%00010wide AS (SELECT utc,max(local_hour) AS local_hour,count(*) AS zones,%%00010 max(CASE WHEN zone='SE1' THEN price END) AS north,%%00010 max(CASE WHEN zone='SE4' THEN price END) AS south FROM market GROUP BY utc),%%00010paired AS (SELECT strftime('%Y-%m-%dT%H:%M:%S',t,'unixepoch') AS stamp,%%00010 local_hour, zones,north,south,p90,p95,p99,%%00010 (south&gt;p95)-(north&gt;p95) AS gap%%00010 FROM clock CROSS JOIN cuts LEFT JOIN wide ON utc=strftime('%Y-%m-%dT%H:%M:%S',t,'unixepoch'))%%00010SELECT * FROM paired ORDER BY stamp" />
+  </config>
+  <config key="nodeAnnotation">
+    <entry key="text" type="xstring" value="Hourly UTC calendar" />
+    <entry key="contentType" type="xstring" value="text/plain" />
+    <entry key="bgcolor" type="xint" value="16777215" />
+    <entry key="x-coordinate" type="xint" value="307" />
+    <entry key="y-coordinate" type="xint" value="507" />
+    <entry key="width" type="xint" value="240" />
+    <entry key="height" type="xint" value="26" />
+    <entry key="alignment" type="xstring" value="CENTER" />
+    <entry key="borderSize" type="xint" value="0" />
+    <entry key="borderColor" type="xint" value="16777215" />
+    <entry key="defFontSize" type="xint" value="9" />
+    <entry key="annotation-version" type="xint" value="20151123" />
+    <config key="styles" />
+  </config>
+  <entry key="customDescription" type="xstring" isnull="true" value="" />
+  <entry key="state" type="xstring" value="IDLE" />
+  <entry key="factory" type="xstring" value="org.knime.database.node.io.reader.query.DBQueryReaderNodeFactory" />
+  <entry key="node-name" type="xstring" value="DB Query Reader" />
+  <entry key="node-bundle-name" type="xstring" value="KNIME database nodes" />
+  <entry key="node-bundle-symbolic-name" type="xstring" value="org.knime.database.nodes" />
+  <entry key="node-bundle-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland" />
+  <entry key="node-bundle-version" type="xstring" value="5.5.0.v202505260608" />
+  <entry key="node-feature-name" type="xstring" value="KNIME Database" />
+  <entry key="node-feature-symbolic-name" type="xstring" value="org.knime.features.database.feature.group" />
+  <entry key="node-feature-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland" />
+  <entry key="node-feature-version" type="xstring" value="5.5.0.v202506111501" />
+  <config key="factory_settings" />
+  <entry key="name" type="xstring" value="DB Query Reader" />
+  <entry key="hasContent" type="xboolean" value="false" />
+  <entry key="isInactive" type="xboolean" value="false" />
+  <config key="ports">
+        </config>
+  <config key="filestores">
+    <entry key="file_store_location" type="xstring" isnull="true" value="" />
+    <entry key="file_store_id" type="xstring" isnull="true" value="" />
+  </config>
+</config>

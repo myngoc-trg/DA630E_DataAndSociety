@@ -1,0 +1,86 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,top=21mm,bottom=19mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx,booktabs,xcolor,fancyhdr,microtype,hyperref}
+\usepackage{tgheros}
+\definecolor{navy}{HTML}{183551}
+\definecolor{teal}{HTML}{006D66}
+\hypersetup{colorlinks=true,urlcolor=teal,pdftitle={When balancing gets expensive},pdfauthor={Seyedeh Mina Mesbah and Nancy Truong}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{teal}DA630E \quad DATA AND SOCIETY}
+\fancyhead[R]{\small\sffamily\color{navy}Assignment 2 \quad / \quad Technical report}
+\fancyfoot[L]{\small\sffamily\color{navy}Malmö University \quad / \quad December 2026}
+\fancyfoot[R]{\small\sffamily\color{navy}Mesbah and Truong \quad / \quad \thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\heading}[1]{\par\vspace{4pt}{\sffamily\large\bfseries\color{teal}#1}\par}
+\newcommand{\titleline}[1]{{\sffamily\bfseries\color{navy}\LARGE #1}\par}
+\newcommand{\fig}[2]{\par\centerline{\includegraphics[width=.94\linewidth]{figures/chart#1.pdf}}{\small\sffamily\color{navy}#2\par}}
+\begin{document}
+\titleline{When balancing gets expensive}
+{\sffamily\large Extreme upward mFRR capacity prices in Swedish bidding zones}\par
+\textbf{Seyedeh Mina Mesbah \quad and \quad Nancy Truong}
+
+{\sffamily\color{navy}\textbf{Main finding.} Upward reserve prices exceeded EUR 60/MW in 11.37\% of matched hours in SE4 and 2.47\% in SE1. The gap was 8.90 percentage points, with a 95\% block bootstrap interval of 7.03-10.67 points.\par}
+\heading{1 \quad Global challenge and hypothesis}
+As electricity systems integrate variable renewable generation, operators need flexible resources to balance supply and demand [1]. Sweden's manual frequency restoration reserve (mFRR) capacity market provides a case study. Its upward capacity price measures the price of securing availability to increase net supply. Identifying where expensive hours recur can help reserve procurers decide which regions and times warrant closer investigation.
+
+\textbf{Primary hypothesis.} During January-November 2026, upward capacity prices exceeded a common high-price threshold more frequently in southern Sweden (SE4) than in northern Sweden (SE1). Let $\Delta$ be the expected SE4 minus SE1 difference in exceedance probabilities over the study calendar. We test $H_0:\Delta\leq 0$ against $H_1:\Delta>0$ at the 5\% level. We also examine how the result changes with the threshold and treatment of temporal dependence.
+
+\heading{2 \quad Data provenance, coverage and matching}
+We used a CSV export of Svenska kraftnät's open mFRR Capacity Market dataset [2]. The snapshot contains 196,284 records spanning 17 October 2023 to 3 December 2026 UTC. Each record links a bidding zone, reserve direction and delivery hour to a marginal price (EUR/MW) and contracted volume (MW). One source covers both the regional comparison and the timing of extreme events.
+
+We loaded the snapshot into SQLite. A unique index enforces one record per UTC hour, zone and direction. SQL selected upward mFRR capacity observations in SE1-SE4 from 1 January up to 1 December 2026 UTC. This gives eleven complete calendar months before the partial December export. We required an hourly timestamp, the expected price unit and a recorded price. We retained valid zeros and imposed no volume filter because the outcome is the published price.
+
+\textbf{Coverage.} The 31,972 eligible observations contained no duplicate keys. SE2, SE3 and SE4 each covered all 8,016 hours. SE1 lacked 92 hours, leaving 7,924 matched hours (98.85\%). Matching in UTC distinguishes the two occurrences of the same Swedish clock hour when daylight saving ends. We retained missing slots in the calendar for lag calculations and resampling.
+
+\heading{3 \quad KNIME workflow and event definition}
+The SQLite Connector (\#1) feeds six DB Query Readers. Each uses the same study filters. Node \#2 audits coverage. Node \#3 uses a recursive SQL calendar and a left join to align hourly zone prices. Nodes \#4 and \#7 compare matched samples. Nodes \#5 and \#6 summarise calendar patterns and consecutive hours. Two Python Script nodes take the hourly calendar as input for inference and autocorrelation. Three of the four Python Views appear in Figures 1-3. The fourth (\#98) compares raw and hour-adjusted correlations.
+
+SQL ranks all eligible prices across the four zones and selects position $\lceil qN\rceil$ for $N=31{,}972$ and $q=0.95$. We use one pooled cutoff because separate zone percentiles would tend to fix each zone's exceedance share near 5\%. A price must \textbf{strictly exceed EUR 60/MW}. Prices equal to the cutoff remain ordinary.
+\newpage
+\titleline{Regional differences and persistence}
+\heading{4 \quad Comparing the same delivery hours}
+For each matched hour, we subtracted the SE1 extreme indicator from the SE4 indicator. The difference $D_t$ is $+1$ for an extreme in SE4 alone, $-1$ for SE1 alone and zero when both indicators agree. An unmatched hour has no value. Multiplying the mean of the observed differences by 100 gives the gap in percentage points (pp).
+
+\begin{center}
+\begin{tabular*}{.92\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{Table 1. Shared UTC hours} & SE1 & SE2 & SE3 & SE4\\\midrule
+Hours above EUR 60/MW & 196 & 207 & 261 & 901\\
+Share of 7,924 hours & 2.47\% & 2.61\% & 3.29\% & 11.37\%\\\bottomrule
+\end{tabular*}
+\end{center}
+SE4 recorded 705 more extreme hours than SE1, a gap of \textbf{8.90 pp}. Requiring observations in all four zones produced the same sample because only SE1 had missing hours. The gap was positive in every month, ranging from 0.60 pp in February to 26.71 pp in October. By Swedish local time it ranged from 0.90 pp at noon to 25.08 pp at 20:00.
+
+\fig{113}{\textbf{Figure 1.} SE4 minus SE1 exceedance rates within each UTC month and Swedish clock hour. Each bar uses the matched hours in that group.}
+
+\heading{5 \quad Do extreme prices persist into the next hour?}
+Within each zone, SQL \texttt{LAG} identifies the previous observation. We kept pairs exactly 3,600 seconds apart and counted uninterrupted runs of exceedances. A gap ends a run. This analysis uses each zone's own records, so SE4 hours without a corresponding SE1 price remain eligible.
+
+\fig{114}{\textbf{Figure 2.} Next-hour exceedance rates conditional on the previous hour's status (left) and longest observed run of consecutive extreme hours (right).}
+
+In SE4, 634 of 909 eligible extreme hours (69.75\%) were followed by another extreme, compared with 275 of 7,106 ordinary hours (3.87\%). The longest SE4 run lasted 31 hours. These overlapping pairs describe clustering. We assessed dependence in the paired regional difference separately.
+\newpage
+\titleline{Uncertainty and robustness}
+\heading{6 \quad Accounting for dependence between hours}
+Node \#88 computes Pearson correlations between $D_t$ and $D_{t-h}$ at lags of 1-672 hours using valid endpoint pairs. The one-hour correlation was 0.634. Subtracting the mean for each Swedish clock hour reduced it to 0.621. At 24 hours it fell from 0.368 to 0.332. Daily patterns explain only part of the observed association.
+
+Node \#71 uses a moving-block bootstrap [3] to preserve dependence within consecutive hours. The reference design draws 168-hour blocks with replacement from within each month, starting at midnight UTC. A week spans seven daily cycles while monthly sampling keeps the calendar composition fixed. We trim the final block to fill each month and divide each resampled sum by its valid count. UTC alignment can shift relative to Swedish local time.
+
+We compared pooled blocks, within-month blocks and within-month blocks aligned to midnight UTC. Each design used lengths of 1, 24, 48, 168 and 336 hours with 10,000 replicates per setting (seed 42). The same draws assessed three fixed cutoffs. For each estimate, we centred bootstrap draws at their mean and subtracted the 97.5th and 2.5th error percentiles from the observed gap to obtain the 95\% interval.
+
+\fig{75}{\textbf{Figure 3.} Weekly, midnight-aligned monthly intervals at three thresholds (left) and P95 standard errors under alternative resampling designs (right).}
+
+\heading{7 \quad Decision and limits of the evidence}
+The reference P95 gap was \textbf{8.90 pp} (standard error 0.94 pp, two-sided 95\% interval 7.03-10.67 pp). Subtracting the 95th error percentile gave a one-sided 95\% lower bound of 7.33 pp. Since it exceeds zero, we reject $H_0$ under the reference design. Independent pooled hours gave a smaller standard error of 0.33 pp. At 336 hours, few whole blocks fit in a month, limiting precision.
+
+The exploratory gap was 16.22 pp at P90 (EUR 30, interval 13.51-19.00 pp) and 2.07 pp at P99 (EUR 113.73, interval 1.43-2.65 pp). Assigning every missing pair $-1$ or $+1$ bounds the full-calendar P95 gap at 7.65-9.94 pp. These bounds address missingness separately from sampling uncertainty.
+
+The positive gap supports investigating prolonged high-price periods in SE4. Inference assumes representative blocks, breaks dependence across month boundaries and excludes uncertainty in estimating the cutoffs. These data cannot establish causes, physical shortages or future prices.
+
+{\small\sffamily\color{navy}\textbf{Reproduction.} Import \texttt{mFRR\_Combined.knwf} with KNIME Database and Python Integration. Execute all nodes. Check \#4 and filter \#71 to \texttt{Monthly midnight}, 168 hours and \texttt{p95}.\par}
+{\footnotesize\raggedright\textbf{References}\par
+[1] International Energy Agency (2023). \href{https://www.iea.org/reports/electricity-grids-and-secure-energy-transitions}{Electricity Grids and Secure Energy Transitions}.\\
+{[2]} Svenska kraftnät. \href{https://data.svk.se/dataset/mfrr_capacity_market}{mFRR Capacity Market}. Open dataset, accessed 3 December 2026.\\
+{[3]} H. R. Künsch (1989). \href{https://doi.org/10.1214/aos/1176347265}{The Jackknife and the Bootstrap for General Stationary Observations}. \textit{Annals of Statistics} 17(3), 1217-1241.\par}
+\end{document}

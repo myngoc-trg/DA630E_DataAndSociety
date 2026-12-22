@@ -1,0 +1,197 @@
+\newif\ifacmformat
+\IfFileExists{acmart.cls}{\acmformattrue}{}
+\ifacmformat
+\documentclass[sigconf,nonacm]{acmart}
+\settopmatter{printfolios=true}
+\else
+  % Local preview for TeX installations without the ACM class.
+  \documentclass[10pt,twocolumn,letterpaper]{extarticle}
+  \usepackage[margin=0.55in,columnsep=0.25in]{geometry}
+  \usepackage{booktabs,xcolor,amsmath,microtype,balance,textcomp}
+  \usepackage[hidelinks]{hyperref}
+  \newcommand{\Description}[1]{}
+  \newcommand{\keywords}[1]{\par\noindent\textbf{Keywords}\quad #1\par}
+  \setlength{\tabcolsep}{4pt}
+  \setlength{\emergencystretch}{1em}
+\fi
+\begin{document}
+\newcommand{\reportTitle}{When Balancing Gets Expensive}
+\newcommand{\reportSubtitle}{Which Swedish Reserve Purchases Deserve Closer Review?}
+\newcommand{\firstAuthor}{Nancy Truong}
+\newcommand{\secondAuthor}{Seyedeh Mina Mesbah}
+\ifacmformat
+\title{\reportTitle}
+\subtitle{\reportSubtitle}
+\author{\firstAuthor}
+\affiliation{\institution{Malmö University}\city{Malmö}\country{Sweden}}
+% \email{add address here}
+\author{\secondAuthor}
+\affiliation{\institution{Malmö University}\city{Malmö}\country{Sweden}}
+% \email{add address here}
+\else
+  \title{\bfseries\reportTitle\\[3pt]\large\mdseries\reportSubtitle}
+  \author{\firstAuthor\qquad\secondAuthor\\Malmö University, Malmö, Sweden}
+  \date{}
+  \maketitle
+  \raggedbottom
+\fi
+\begin{abstract}
+We analysed 31,972 Swedish upward reserve purchases from January through November 2026. 
+SE4 crossed the price threshold most often, but an extreme hour in SE3 carried 2.6 times as much monetary exposure on average. With a fixed review budget, including contracted volume brings more SE3 purchases into view and raises the share of exposure examined by 9.91 percentage points. Reserving 32 of 320 reviews for random regional checks would cover an expected 55.49\% of historical exposure, compared with 58.57\% under exposure ranking alone. This would increase the number of northern records reviewed from eight to 23. We recommend testing whether that wider coverage reveals issues that a purely financial ranking misses.
+
+\end{abstract}
+\keywords{electricity balancing, reserve capacity, energy justice, Sweden}
+\ifacmformat\maketitle\fi
+\section{The cost of being ready}
+As wind and solar supply varies, electricity systems need resources that can respond when demand exceeds supply~\cite{1}. One challenge is to secure enough flexibility while keeping the cost of readiness affordable. A high price can reward a provider for being available when alternatives are scarce. It can also prompt questions about barriers to participation. 
+
+In Sweden, Svenska kraftnät buys upward manual Frequency Restoration Reserve (mFRR) capacity. Providers stand ready to increase production or reduce demand. They receive a separate payment if the operator activates energy~\cite{2}. We study the cost of availability. 
+
+\subsection{Why the choice of records matters}
+A system operator faces two different questions when reserve prices rise. Did the market secure enough capacity to keep the system reliable? And could it have secured that capacity at lower cost? The public price and volume series can guide an investigation into the second question. Answering either one requires more evidence. For instance, an expensive hour could reflect a genuine shortage of available resources, or a participation rule that prevents capable suppliers from bidding.
+
+The distinction matters for the energy transition. A battery operator deciding whether to make capacity available needs a reason to commit it in advance. A high payment can therefore serve a useful purpose. Conversely, if only a few providers can qualify, widening participation could reduce procurement costs. Before recommending either price controls or investment incentives, an analyst needs to know which explanation fits the hours under review. Our immediate decision is narrower: how should a team allocate limited time for that investigation?
+
+\subsection{Research questions}
+
+We ask whether the zone with the most frequent high prices also has the greatest average exposure per extreme hour. If analysts can review only 1\% of purchases, how does including volume change which records they see? How much coverage would they give up to include random checks in every region? 
+
+\section{Comparing the same hours}
+Svenska kraftnät's export contained 196,284 records from October 2023 to December 2026~\cite{3}. We used the Assignment 2 KNIME workflow~\cite{4} to select upward capacity in Sweden's four bidding zones (SE1--SE4) for January through November 2026. December was incomplete. We checked the units (EUR/MW and MW) and found 31,972 unique combinations of zone and delivery hour. Using UTC kept the two occurrences of the same local hour at the autumn clock change distinct.
+
+\subsection{A common benchmark}
+Of 8,016 UTC hours, 92 lacked an SE1 record. We compared zones over the 7,924 hours present in all four. Matching avoids comparing a busy hour in one region with a quieter hour elsewhere. We retained all available purchases for the review exercise. 
+
+We defined an extreme hour as a price strictly above \texteuro{}60/MW, the 95th percentile of all 31,972 prices. A common threshold lets us compare how often each zone crosses the same price. Separate regional percentiles would tend to give similar frequencies by design. 
+
+Exposure equals contracted MW multiplied by the amount above \texteuro{}60/MW, or zero at or below it. For example, 100 MW at \texteuro{}80/MW gives \texteuro{}2,000 of exposure. The benchmark describes this sample. It sets no fair or achievable price. 
+
+\section{Frequency and severity}
+SE4 exceeded the threshold in 901 matched hours, compared with 261 in SE3. Yet SE3 averaged \texteuro{}18,688 per extreme hour against \texteuro{}7,119 in SE4. During spikes, prices averaged \texteuro{}33.53/MW above the benchmark in SE3 and \texteuro{}35.01/MW above it in SE4. The larger contrast was in contracted capacity. SE3 averaged 566.91 MW per spike, nearly three times SE4's 196.96 MW~\cite{3,4}. We calculated exposure for each purchase before averaging to preserve the relationship between its price and volume.
+
+\begin{figure}[ht]
+\centering
+\newcommand{\barval}[2]{\textcolor{teal}{\rule{#1pt}{5pt}}\,#2}
+\begin{tabular}{lll}
+\toprule Zone & Extreme hours & EUR per extreme hour\\\midrule
+SE1 & \barval{12.35}{2.47\%} & \barval{13.3}{3,545}\\
+SE2 & \barval{13.05}{2.61\%} & \barval{11}{2,935}\\
+SE3 & \barval{16.45}{3.29\%} & \barval{70}{18,688}\\
+SE4 & \barval{56.85}{11.37\%} & \barval{26.7}{7,119}\\\bottomrule
+\end{tabular}
+\caption{Extreme prices across 7,924 matched hours per zone. Mean exposure covers only the 196, 207, 261 and 901 extreme hours in SE1 through SE4, respectively~\cite{3,4}.}
+\Description{SE4 leads in frequency and SE3 in mean exposure per extreme hour. Bars use a separate linear scale for each column.}
+\end{figure}
+\section{How strong is the evidence?}
+Across all matched hours, including zeros, SE4 averaged \texteuro{}810/h and SE3 \texteuro{}616/h. Adjacent hours often move together. Assignment 2 adjusted for month and clock hour, used Newey–West errors with a 336-hour lag and applied Holm correction across six pairs per outcome~\cite{4,newey,holm}. 
+
+The SE4–SE3 frequency gap was clear (8.08 percentage points, adjusted p $<$ .001). For mean exposure, the \texteuro{}194/h gap was uncertain (pointwise 95\% interval -\texteuro{}23 to \texteuro{}411/h, adjusted p = .160). Ignoring serial dependence would have reduced the adjusted $p$-value to below .001~\cite{4}. The data support keeping both zones under review. 
+
+SE4 also exceeded SE1 by 8.90 percentage points. Even assigning every missing SE1 hour an extreme price leaves at least a 7.75-point gap at the fixed threshold. Missing volumes and prices prevent an equivalent bound on monetary exposure~\cite{4}. 
+
+\subsection{Sensitivity to the benchmark}
+We compared mean exposure at the pooled 90th, 95th and 99th percentiles (EUR 30, 60 and 113.72 per MW). Using all available hours in each zone, the order from highest to lowest was SE4, SE3, SE1 and SE2 at every threshold~\cite{3,4}. This stability concerns the sample averages. The uncertainty about the SE4--SE3 difference remains.
+
+\subsection{When several hours describe one incident}
+We checked consecutive hours in the full SE4 series~\cite{3,mina}. Of 909 spikes with a following hour, 634 (69.75\%) continued into that hour. After an ordinary hour, the corresponding rate was 275 out of 7,106 (3.87\%). The longest run lasted 31 hours. A team could spend several review slots investigating one underlying constraint. A pilot could group consecutive spikes in the same zone and compare how many distinct issues it finds per staff hour. Reviewers would need to check whether neighbouring hours actually shared a cause.
+
+\section{A review budget of 320 records}
+We ranked all 31,972 records separately by price and exposure. Coverage is the share of total exposure in the selected records. We calculated differences before rounding. Table~\ref{tab:rank} adds a regional breakdown to the ranking exercise in~\cite{4}. 
+
+\begin{table}[ht]
+\caption{Records selected by zone and share of the EUR 12.66 million in total exposure covered~\cite{3,4}.}
+\label{tab:rank}
+\centering
+\begin{tabular}{lrrrrr}
+\toprule Rank by & SE1 & SE2 & SE3 & SE4 & Share\\\midrule
+Price &31&40&51&198&48.65\%\\
+Exposure &4&4&159&153&58.57\%\\\bottomrule
+\end{tabular}
+\end{table}
+Ranking by exposure brings 108 more SE3 records into the review and covers an additional \texteuro{}1.25 million. This ranking maximises historical coverage by construction. The gain measures what a price filter misses. It cannot establish recoverable savings or predict future events.
+
+\section{Testing a regional review rule}
+We extended Assignment 2 by recalculating the selection lists directly from the CSV included in the KNIME workflow~\cite{3,4}. We treated each zone-hour as one review, even when several zones recorded high prices simultaneously. The 320 places represent approximately 1\% of available records. This is an illustrative workload. We have no information about the operator's actual staffing or the time needed to investigate each record.
+
+\subsection{Expected coverage}
+Let $k$ be the number of random checks per zone. First select the $320-4k$ largest exposures nationally. Then draw $k$ records uniformly without replacement from each zone's remaining records, including hours with zero exposure. This gives each remaining record in a zone the same chance of selection. Records already selected cannot be counted twice.
+
+Let $A_k$ denote the euro exposure in the first selection, $m_{zk}$ the mean remaining exposure in zone $z$, and $T$ the total exposure across all 31,972 records. The expected percentage covered is
+\[
+  100\,\frac{A_k+k\sum_{z=1}^{4}m_{zk}}{T}.
+\]
+This follows because each random draw has the zone's remaining mean as its expected value. The calculation averages over all possible draws from the observed data. It requires no assumption that consecutive hours are independent.
+
+For $k=8$, the first 288 records account for EUR 7,017,332. The four remaining means are EUR 80.10, 70.64, 101.89 and 461.67, respectively. Eight draws per zone add about EUR 5,714 in expectation. Dividing the combined EUR 7,023,046 by EUR 12,657,294 yields 55.49\%. An individual draw can give a different result.
+
+\begin{table}[ht]
+\caption{Alternative allocations of 320 reviews at EUR 60/MW. Zone counts include both selection stages. Coverage is the expected share of historical exposure.}
+\label{tab:pilot}
+\centering
+\begin{tabular}{rrrrrrr}
+\toprule
+$k$ & Ranked & SE1 & SE2 & SE3 & SE4 & Coverage\\
+\midrule
+0 & 320 & 4 & 4 & 159 & 153 & 58.57\%\\
+4 & 304 & 8 & 8 & 155 & 149 & 57.05\%\\
+8 & 288 & 12 & 11 & 152 & 145 & 55.49\%\\
+16 & 256 & 20 & 18 & 147 & 135 & 52.20\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What the extra checks buy}
+Table~\ref{tab:pilot} shows the trade-off. Reserving 10\% of reviews for random checks adds 15 northern records compared with ranking by exposure alone. It gives up 3.08 percentage points of expected exposure coverage, about EUR 390,171. The mixed list still covers 6.83 percentage points more than price ranking, calculated before rounding. Price ranking, however, includes 71 northern records. The mixed approach falls between the two on both measures.
+
+Eight checks per zone provide a starting point for a pilot. Four checks would retain more financial coverage, while sixteen would bring more northern hours into view. Choosing between these options requires a judgement about the value of discovering a local problem. The public dataset contains no labels identifying which hours warranted intervention, so we cannot estimate that value.
+
+\subsection{Should random checks include ordinary hours?}
+After the first 288 selections, only 2.42\% of remaining SE1 records and 9.80\% of remaining SE4 records exceed the threshold. Across all zones the expected number of spikes among the 32 random checks is about 1.3. Most checks therefore examine ordinary hours. These can provide a useful comparison when asking why a similar volume sometimes attracted a much higher price.
+
+If the sole task is to investigate spikes, sampling only among remaining exceedances raises expected coverage to 56.56\% with the same regional counts. This variant excludes every ordinary hour. We favour the broader sample for a pilot that also examines whether the price threshold misses local concerns.
+
+\section{Who gets overlooked?}
+Energy justice asks who carries costs, who has a voice and whose circumstances go unseen~\cite{5}. An exposure ranking cuts the northern zones’ combined representation from 71 records to eight. Small purchases can still signal a recurring local constraint. A national euro target could hide those concerns. Conversely, repeated scrutiny of large SE3 providers may unfairly associate them with wrongdoing simply because they supply more MW. Report findings at zone level and give providers an opportunity to correct errors before drawing conclusions. 
+
+\subsection{Regional fairness and accountability}
+We propose that Svenska kraftnät pilot two review routes. Use 288 places for the highest exposures and reserve eight per zone for randomly selected remaining records. Publish the selection rule and invite smaller providers and consumer representatives to challenge omissions. 
+
+Eight checks per zone guarantee a minimum level of representation. Whether this is fair depends on whose interests the review serves. Allocating checks in proportion to contracted capacity would give greater weight to larger markets. Allocating them according to past complaints could favour providers who already have the resources to raise concerns. We would ask regional representatives which omissions they consider most costly and publish how their input affected the allocation. A reviewer should record the reason for any action before the operator attributes responsibility or changes procurement.
+
+\subsection{Affordability and household impacts}
+The same increase in a household bill would absorb a larger share of income for a family with fewer resources. Yet a high reserve payment in SE4 does not tell us that a household in SE4 paid for it. Inferring individual hardship from a zone average would assign the characteristics of a market to the people living there.
+
+A distributional study should first trace how procurement costs enter tariffs and which customers bear them. It could then compare changes in electricity spending as a share of disposable income across income groups, using published aggregates where possible. Consumer groups could help identify circumstances that averages obscure, such as tenants who cannot choose their heating system. These steps would connect the procurement analysis to affordability without assuming a direct transfer from a reserve price to a household bill.
+
+\section{Privacy, ownership and security}
+The public zone-hour records contain no household or bidder identifiers. The privacy risk changes if a future affordability study links household consumption to income. A rare combination of location, heating type and income could identify a household even after researchers remove names. Detailed meter readings can also reveal when someone is home~\cite{meter}.
+
+To minimise the sensitive data collected, we would begin with income bands and regional totals, combining small groups before publication. If the study requires individual records, the team should identify the data controller, document the purpose and lawful basis, collect only necessary fields and set a deletion date. Explain participants' rights and, where consent is the basis, make withdrawal easy~\cite{6}.
+
+Public access to aggregates grants no automatic rights over provider bids. Agree reuse and disclosure terms with data holders. Limit access by role, encrypt restricted files and log exports. A unit error could push a purchase to the top of the list. Before releasing a ranking, compare units and record counts with the source snapshot, flag duplicate keys and pause publication until someone resolves discrepancies. Keep a versioned copy of the selection rules so reviewers can reproduce a disputed decision.
+
+\section{What a pilot could establish}
+A review pilot is feasible with existing public data. A procurement change needs stronger evidence. Hourly reserve needs changed in January~\cite{4}, and eleven months omit December. Compare later years and link congestion, reserve requirements and bidder participation before attributing high prices to scarcity or market power. Test any intervention against both cost and reserve adequacy. 
+
+\subsection{Evaluating the decision}
+Before viewing the next period, fix the threshold, selection budget and criteria for an actionable finding. Examples include an incorrect volume entry or a documented qualification barrier. For the random component, retain the sampling seed and record which cases were also selected by the comparison rules. Reviewing overlapping cases once would reduce duplication. Where practical, reviewers should assess records without knowing which rule selected them.
+
+Report the number of confirmed issues per review hour by region alongside monetary coverage. Several flagged hours may reflect one prolonged event, so also count distinct incidents. If the random checks repeatedly uncover the same issues as the ranked list, reduce their allocation. If they reveal recurring constraints absent from the ranked list, examine those constraints with affected providers before expanding the pilot.
+
+\section{Conclusion}
+SE4 crossed the common price threshold most often, while SE3 had the largest average exposure during a spike. Both findings matter for deciding where to investigate. A team interested only in historical euro coverage should rank by exposure. A team also responsible for identifying regional blind spots could test the 288-plus-32 allocation. Its expected coverage of 55.49\% gives the operator a measurable benchmark. The remaining question is whether the additional regional checks uncover problems worth the review time.
+
+\ifacmformat\balance\else\newpage\fi
+\begin{thebibliography}{10}
+\bibitem{1} International Energy Agency. 2024. \emph{Integrating Solar and Wind}. IEA, Paris. \url{https://www.iea.org/reports/integrating-solar-and-wind}
+\bibitem{2} Svenska kraftnät. 2025. Procurement and pricing of ancillary services. March 24.
+\bibitem{3} Svenska kraftnät. 2026. mFRR Capacity Market. Version 1.0.0. \url{https://data.svk.se/dataset/mfrr_capacity_market}
+\bibitem{4} Nancy Truong and Seyedeh Mina Mesbah. 2026. \emph{When Balancing Gets Expensive}. DA630E Assignment 2 technical report and KNIME workflow. Malmö University.
+\bibitem{5} Kirsten Jenkins, Darren McCauley, Raphael Heffron, Hannes Stephan, and Robert Rehner. 2016. Energy justice: A conceptual review. \emph{Energy Research \& Social Science} 11, 174--182. \url{https://doi.org/10.1016/j.erss.2015.10.004}
+\bibitem{6} European Union. 2016. General Data Protection Regulation (EU) 2016/679, Articles 5--7, 13--14 and 32. \url{https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng}
+\bibitem{newey} Whitney K. Newey and Kenneth D. West. 1987. A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. \emph{Econometrica} 55, 3, 703--708. \url{https://doi.org/10.2307/1913610}
+\bibitem{holm} Sture Holm. 1979. A simple sequentially rejective multiple test procedure. \emph{Scandinavian Journal of Statistics} 6, 2, 65--70.
+\bibitem{mina} Seyedeh Mina Mesbah and Nancy Truong. 2026. \emph{Extreme upward mFRR capacity prices in Swedish bidding zones}. DA630E Assignment 2, supplementary technical analysis. Malmö University.
+\bibitem{meter} Wilhelm Kleiminger, Christian Beckel, Thorsten Staake, and Silvia Santini. 2013. Occupancy detection from electricity consumption data. In \emph{BuildSys '13}, 1--8. \url{https://doi.org/10.1145/2528282.2528295}
+\end{thebibliography}
+\end{document}

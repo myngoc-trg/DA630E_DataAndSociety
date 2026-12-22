@@ -1,0 +1,99 @@
+% Build with latexmk -pdf Poster.tex (two passes for page positioning).
+\documentclass[final]{beamer}
+\usepackage[size=custom,width=101.6,height=57.15,scale=1]{beamerposter}
+\usepackage[T1]{fontenc}
+\usepackage{helvet,textcomp,tikz}
+\renewcommand{\sfdefault}{phv}
+\setbeamertemplate{navigation symbols}{}
+\title{When Balancing Gets Expensive}
+\author{Nancy Truong and Seyedeh Mina Mesbah}
+
+\definecolor{navy}{HTML}{102B42}
+\definecolor{muted}{HTML}{455E70}
+\definecolor{mint}{HTML}{88E8CC}
+\definecolor{track}{HTML}{F1F6F9}
+\definecolor{bluebar}{HTML}{88B5E5}
+\definecolor{deepblue}{HTML}{195AB1}
+\definecolor{greenbar}{HTML}{74C5B6}
+\definecolor{deepgreen}{HTML}{00776D}
+
+% Coordinates use a 1280 by 720 grid measured from the top left.
+% Text arguments: anchor, x, baseline, width, colour, content.
+\newcommand{\lineat}[6]{%
+  \node[anchor=#1,text=#5] at (#2,#3)
+    {\resizebox{#4\gridunit}{!}{\sffamily #6}};}
+\newlength{\gridunit}
+\setlength{\gridunit}{2.25bp}
+\newcommand{\euroval}{\texteuro{}}
+% Zone, centre y, percentage, exposure, left and right bar colours.
+% Scales run from 0 to 12 percent and 0 to 20,000 euros.
+\newcommand{\zonebars}[6]{%
+  \def\leftink{navy}\def\rightink{navy}\ifnum#1=4 \def\leftink{deepblue}\fi\ifnum#1=3 \def\rightink{deepgreen}\fi
+  \fill[track] (159,#2-11.7) rectangle (579,#2+11.7);
+  \fill[track] (701,#2-11.7) rectangle (1121,#2+11.7);
+  \fill[#5] (579,#2-11.7) rectangle ({579-35*#3},#2+11.7);
+  \fill[#6] (701,#2-11.7) rectangle ([xshift=\dimexpr \gridunit*#4/1000*21\relax]701,#2+11.7);
+  \node[anchor=base east,text=\leftink]
+    at (136,#2+7.5) {\bfseries #3\%};
+  \node[anchor=base,text=navy] at (640,#2+7.5) {\bfseries SE#1};
+  \node[anchor=base west,text=\rightink]
+    at (1141,#2+7.5) {\bfseries\euroval\pgfmathprintnumber[assume math mode=true,1000 sep={,}]{#4}};}
+
+% Credits. Enter addresses in the last two arguments below.
+\newcommand{\credit}[4]{%
+  \lineat{base west}{#1}{675}{#2}{navy}{\bfseries #3}
+  \lineat{base west}{#1}{702}{35}{muted}{Email}
+  \fill[track] (#1+45,688) rectangle (#1+303,707);
+  \node[anchor=base west,text=navy,font=\sffamily\fontsize{30bp}{34bp}\selectfont] at (#1+49,702) {#4};}
+\begin{document}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay,shift={(current page.north west)},
+  x=\gridunit,y=-\gridunit,inner sep=0pt,outer sep=0pt,
+  font=\sffamily\fontsize{49bp}{54bp}\selectfont]
+% Header
+\fill[navy] (0,0) rectangle (1280,150);
+\lineat{base west}{47}{33}{346}{mint}{\bfseries MALMÖ UNIVERSITY\quad /\quad DATA AND SOCIETY}
+\lineat{base east}{1233}{33}{326}{white}{\bfseries SWEDEN\quad\textbullet\quad JANUARY--NOVEMBER 2026}
+\lineat{base west}{44}{91}{757}{white}{\bfseries\inserttitle}
+\lineat{base west}{47}{129}{822}{white}{Which purchases of upward electricity reserves should Sweden review first?}
+
+% Main finding and mirrored bar chart
+\lineat{base}{640}{195}{993}{navy}{\bfseries SE4 had the most price spikes. SE3 had the largest exposure per spike.}
+\lineat{base}{640}{229}{996}{muted}{We compared 7,924 hours across four zones. A spike means a price above \euroval60/MW, the pooled 95th percentile.}
+\lineat{base west}{47}{274}{282}{deepblue}{\bfseries Share of hours with a spike}
+\lineat{base east}{1233}{274}{293}{deepgreen}{\bfseries Average exposure per spike}
+\zonebars{1}{306}{2.47}{3545}{bluebar}{greenbar}
+\zonebars{2}{345}{2.61}{2935}{bluebar}{greenbar}
+\zonebars{3}{384}{3.29}{18688}{bluebar}{deepgreen}
+\zonebars{4}{422}{11.37}{7119}{deepblue}{greenbar}
+\lineat{base}{640}{474}{988}{muted}{Exposure = contracted capacity (MW) \texttimes{} the part of the price above \euroval60/MW. Below the threshold, exposure is zero.}
+
+% Review options. Northern counts combine SE1 and SE2.
+\fill[navy] (0,489) rectangle (1280,645);
+\draw[white!35!navy,line width=2bp] (630,505) -- (630,630);
+\lineat{base west}{47}{518}{549}{mint}{\bfseries Reviewing about 1\% of purchases (320 of 31,972)}
+\begin{scope}[text=white,font=\sffamily\fontsize{41bp}{46bp}\selectfont]
+\node[anchor=base west] at (47,546) {\bfseries Selection rule};
+\node[anchor=base east] at (410,546) {\bfseries Exposure covered};
+\node[anchor=base east] at (598,546) {\bfseries SE1 + SE2 reviews};
+\draw[white!40!navy] (47,553) -- (598,553);
+\foreach \rulelabel/\coverage/\north/\rowY/\ink in
+  {Highest price/48.65/71/577/white,Highest exposure/58.57/8/603/white,Mixed pilot/expected 55.49/23/629/mint}{
+  \node[anchor=base west,text=\ink] at (47,\rowY) {\rulelabel};
+  \node[anchor=base east,text=\ink] at (410,\rowY) {\bfseries\coverage\%};
+  \node[anchor=base east,text=\ink] at (598,\rowY) {\bfseries\north};
+}
+\end{scope}
+\lineat{base west}{660}{518}{452}{mint}{\bfseries Balancing efficiency and regional fairness}
+\lineat{base west}{660}{548}{551}{white}{Ranking by exposure alone can miss recurring local problems.}
+\lineat{base west}{660}{576}{552}{white}{We propose reviewing the 288 largest exposures and drawing}
+\lineat{base west}{660}{601}{525}{white}{32 more records at random, eight from each bidding zone.}
+\lineat{base west}{660}{629}{549}{mint}{\bfseries That adds 15 northern reviews compared with exposure alone.}
+
+\credit{47}{116}{Nancy Truong}{nancy.my.truong@gmail.com}
+\credit{400}{185}{Seyedeh Mina Mesbah}{minamesbah70@gmail.com}
+\lineat{base east}{1233}{675}{370}{navy}{\bfseries Source: Svenska kraftnät, mFRR Capacity Market}
+\lineat{base east}{1233}{702}{471}{muted}{Upward reserve capacity\quad /\quad DA630E Assignment 2 KNIME analysis}
+\end{tikzpicture}
+\end{frame}
+\end{document}

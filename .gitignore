@@ -268,6 +268,12 @@ __marimo__/
 *.thm
 *.tdo
 *.bbl-SAVE-ERROR
+*.bcf-SAVE-ERROR
+*.auxlock
+*.pdfsync
+*.nlo
+*.nls
+*.nlg
 
 # LaTeX backup files
 *.bak

@@ -1,0 +1,191 @@
+% One-page 16:9 digital scientific poster
+% Compiler: XeLaTeX. All typefaces are included in fonts/.
+\documentclass{article}
+\usepackage[paperwidth=1440bp,paperheight=810bp,margin=0bp]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\setmainfont{IBMPlexSans_400Regular.ttf}[
+  Path=fonts/,
+  BoldFont=IBMPlexSans_700Bold.ttf,
+  ItalicFont=IBMPlexSans_400Regular_Italic.ttf
+]
+\newfontfamily\TitleFont{Lora_700Bold.ttf}[Path=fonts/]
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+% Colour-vision-friendly palette: blue for frequency, burnt orange
+% for economic exposure, neutral grey for the price-only baseline.
+% All comparisons retain direct numerical labels; colour is supplementary.
+\definecolor{Paper}{HTML}{FAF9F5}
+\definecolor{Ink}{HTML}{222723}
+\definecolor{Muted}{HTML}{525B58}
+\definecolor{Blue}{HTML}{005C91}
+\definecolor{Orange}{HTML}{A84A12}
+\definecolor{Neutral}{HTML}{626C70}
+\definecolor{Rule}{HTML}{D6D5D0}
+\definecolor{Track}{HTML}{E4E5E1}
+\definecolor{Band}{HTML}{EFEEE9}
+% Sequential blue fill, linearly interpolated from light to dark
+% using each observed frequency on a common 0–12% scale.
+\definecolor{MapOne}{HTML}{BED7E4}
+\definecolor{MapTwo}{HTML}{BCD5E3}
+\definecolor{MapThree}{HTML}{AFCDDF}
+\definecolor{MapFour}{HTML}{075D91}
+
+\hypersetup{
+  pdftitle={When Balancing Gets Expensive},
+  pdfauthor={Nancy Truong and Seyedeh Mina Mesbah}
+}
+
+% ---- Layout helpers ----
+% Coordinates are measured in PDF points (bp), from top left.
+% PText: anchor (north west/center/east), x, y, size, colour, text.
+\newcommand{\PText}[6][north west]{%
+  \node[anchor=#1,inner sep=0pt,outer sep=0pt,text=#5,font=\fontsize{#4bp}{#4bp}\selectfont]
+    at (#2,#3) {#6};%
+}
+% PPara: x, y, width, font size, line spacing, colour, text.
+\newcommand{\PPara}[7]{%
+  \node[anchor=north west,inner sep=0pt,outer sep=0pt,text=#6,
+    text width=#3bp,align=left,font=\fontsize{#4bp}{#5bp}\selectfont]
+    at (#1,#2) {#7};%
+}
+\newcommand{\PHeading}[3]{\PText{#1}{#2}{24}{Ink}{\bfseries #3}}
+\newcommand{\PRule}[5][Rule]{\draw[#1,line width=.85bp] (#2,#3) -- (#4,#5);}
+\newcommand{\PRect}[5]{\path[fill=#5] (#1,#2) rectangle ++(#3,#4);}
+% Percentage bars are always scaled to a common 0–100% width.
+\newcommand{\PBar}[5]{%
+  \PRect{#1}{#2}{#3}{9}{Track}%
+  \PRect{#1}{#2}{#3*#4/100}{9}{#5}%
+}
+\newcommand{\Euro}{€}
+\input{sweden-map.tex}
+
+\begin{document}
+\noindent
+\begin{tikzpicture}[remember picture,overlay,x=1bp,y=-1bp]
+\begin{scope}[shift={(current page.north west)}]
+  \PRect{0}{0}{1440}{810}{Paper}
+
+  % ==========================================================
+  % Header: challenge, question, study population
+  % ==========================================================
+  \PText{42}{27}{45}{Ink}{\TitleFont When Balancing Gets Expensive}
+  \PText{44}{88}{24}{Blue}{Risk analysis of Sweden's upward mFRR capacity market}
+  \PText[north east]{1398}{36}{17}{Ink}{\bfseries Nancy Truong and Seyedeh Mina Mesbah}
+  \PText[north east]{1398}{64}{15}{Muted}{Malmö University / Data and Society}
+  \PRule[Blue]{42}{123}{1398}{123}
+  \PText{42}{139}{25}{Ink}{\bfseries How can Sweden investigate high reserve payments without overlooking any region?}
+  % Scope: label each item explicitly to distinguish the study period,
+  % market, available zone-hour records and matched comparison sample.
+  \PText{42}{168}{13}{Muted}{\bfseries Market}
+  \PText{42}{186}{17}{Ink}{Upward mFRR capacity}
+  \PText{382}{168}{13}{Muted}{\bfseries Study period}
+  \PText{382}{186}{17}{Ink}{January--November 2026}
+  \PText{702}{168}{13}{Muted}{\bfseries Available observations}
+  \PText{702}{186}{17}{Ink}{31,972 zone-hour records}
+  \PText{1050}{168}{13}{Muted}{\bfseries Regional comparisons}
+  \PText{1050}{186}{17}{Ink}{7,924 matched hours}
+  \PRule{42}{207}{1398}{207}
+
+  % ==========================================================
+  % Left column: context, measure and concentration
+  % ==========================================================
+  \PHeading{42}{225}{Why reserves matter}
+  \PPara{42}{269}{310}{19}{24}{Ink}{Electricity supply and demand must stay in balance.
+    Providers are paid to be ready to increase supply or reduce demand when needed.}
+  \PText{42}{400}{20}{Orange}{\bfseries Monetary exposure}
+  \PPara{42}{431}{310}{17}{21}{Ink}{Contracted MW $\times$ price excess above
+    €60/MW (pooled 95th percentile). Zero at or below the threshold.}
+  \PText{42}{503}{29}{Orange}{\bfseries 4.92\%}
+  \PText{149}{515}{16}{Ink}{of records exceed €60/MW}
+  \PBar{42}{538}{310}{4.92}{Orange}
+  \PText{42}{559}{29}{Orange}{\bfseries 36.83\%}
+  \PText{164}{571}{15}{Ink}{of payments in these records}
+  \PBar{42}{596}{310}{36.83}{Orange}
+  \PText{42}{620}{15}{Muted}{€95.16m in total estimated payments}
+  \PRule{362}{225}{362}{643}
+
+  % ==========================================================
+  % Centre: actual geographical areas and corresponding results
+  % ==========================================================
+  \PHeading{382}{225}{Frequency alone misses economic severity}
+  \PText[north]{574}{271}{16}{Muted}{\bfseries Hours above}
+  \PText[north]{574}{289}{16}{Muted}{\bfseries €60/MW}
+  \PText[north]{807}{271}{16}{Muted}{\bfseries Mean exposure}
+  \PText[north]{807}{289}{16}{Muted}{\bfseries per extreme hour}
+  \DrawSwedenMap
+  % Keep map labels aligned with their numeric rows.
+  \PText[north]{473.98}{338}{18}{Ink}{\bfseries SE1}
+  \PText[north]{436.06}{413}{18}{Ink}{\bfseries SE2}
+  \PText[north]{420.98}{500}{18}{Ink}{\bfseries SE3}
+  \PText[north]{415.91}{575}{18}{white}{\bfseries SE4}
+  % Each numeric row: zone, frequency, mean exposure.
+  \newcommand{\ResultRow}[5]{%
+    \PText[north]{574}{#1}{25}{#4}{#2}%
+    \PText[north]{807}{#1}{25}{#5}{#3}%
+  }
+  \ResultRow{337}{2.47\%}{€3,545}{Ink}{Ink}
+  \PRule{535}{382}{896}{382}
+  \ResultRow{412}{2.61\%}{€2,935}{Ink}{Ink}
+  \PRule{535}{457}{896}{457}
+  \ResultRow{499}{3.29\%}{\bfseries €18,688}{Ink}{Orange}
+  \PRule{535}{543}{896}{543}
+  \ResultRow{574}{\bfseries 11.37\%}{€7,119}{Blue}{Ink}
+  \PRule{912}{225}{912}{643}
+
+  % ==========================================================
+  % Right: compare strategies within one fixed review budget
+  % ==========================================================
+  \PHeading{931}{225}{Which 320 records to investigate?}
+  \PText{931}{262}{16}{Muted}{Same review budget: about 1\% of available records}
+  \PText{931}{302}{16}{Muted}{\bfseries Selection rule}
+  \PText[north]{1160}{302}{16}{Muted}{\bfseries Exposure covered}
+  \PText[north east]{1398}{302}{16}{Muted}{\bfseries SE1 + SE2}
+  \PText[north east]{1398}{321}{15}{Muted}{reviews}
+  \PRule{931}{343}{1398}{343}
+
+  \newcommand{\StrategyRow}[6]{%
+    \PText{931}{#1+2}{19}{Ink}{#2}%
+    \PText[north]{1160}{#1}{21}{#5}{\bfseries #3\%}%
+    \PBar{1083}{#1+27}{154}{#3}{#6}%
+    \PText[north east]{1398}{#1}{21}{#5}{\bfseries #4}%
+  }
+  \StrategyRow{357}{Highest price}{48.65}{71}{Ink}{Neutral}
+  \PRule{931}{400}{1398}{400}
+  \StrategyRow{407}{Highest exposure}{58.57}{8}{Orange}{Orange}
+  \PRule{931}{450}{1398}{450}
+  \StrategyRow{457}{\bfseries Mixed pilot*}{55.49}{23}{Blue}{Blue}
+
+  \PText{931}{518}{31}{Orange}{\bfseries €1.25m}
+  \PPara{1068}{520}{330}{17}{22}{Ink}{more historical exposure covered by ranking on exposure than on price.}
+  \PText{931}{576}{19}{Blue}{\bfseries Mixed pilot:}
+  \PPara{931}{604}{467}{16}{20}{Ink}{288 highest-exposure records + 32 random checks
+    (8 per zone, excluding already selected records).}
+
+  % ==========================================================
+  % Conclusions: social purpose, evidence and proposed pilot
+  % ==========================================================
+  \PRect{0}{654}{1440}{111}{Band}
+  \PText{42}{666}{19}{Blue}{\bfseries Societal purpose}
+  \PPara{42}{693}{310}{16}{20}{Ink}{Reliable, affordable electricity during the energy transition.}
+  \PText{382}{666}{19}{Blue}{\bfseries Why contracted volume matters}
+  \PPara{382}{693}{516}{16}{20}{Ink}{Mean contracted volume in extreme-price hours: SE3 567 MW, SE4 197 MW.
+    The mean hourly exposure difference (SE4--SE3: €194/h) is not statistically
+    significant (Holm-adjusted $p=0.160$).}
+  \PText{931}{666}{19}{Blue}{\bfseries Trade-off and evaluation}
+  \PPara{931}{693}{467}{16}{20}{Ink}{15 more northern reviews for 3.08 percentage points less expected coverage. Measure confirmed issues per review hour. Regional coverage is not proof of fairness.}
+
+  % Footer: qualifications and provenance
+  \PText{42}{771}{13}{Muted}{\itshape * Mixed-pilot coverage and review counts are expected values over random draws.}
+  \PText{42}{789}{12}{Muted}{Data: Svenska kraftnät, mFRR Capacity Market (2026), Assignment 2 and final-project analysis.
+    \quad Map: Svenska kraftnät, Network Development Plan 2026--2035, Fig. 4 (adapted).}
+\end{scope}
+\end{tikzpicture}
+\null
+\end{document}
